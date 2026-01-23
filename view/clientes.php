@@ -70,8 +70,19 @@ include __DIR__ . '/templates/header.php';
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Documento</label>
-                        <input type="text" class="form-control" name="documento" id="clienteDocumento">
+                        <label class="form-label">Documento de Identidad</label>
+                        <div class="input-group">
+                            <select class="form-select" name="tipo_documento" id="clienteTipoDoc" style="max-width: 80px;">
+                                <option value="V">V</option>
+                                <option value="E">E</option>
+                                <option value="J">J</option>
+                                <option value="G">G</option>
+                                <option value="P">P</option>
+                                <option value="SC">SC</option>
+                            </select>
+                            <input type="text" class="form-control" name="documento" id="clienteDocumento" placeholder="Número">
+                        </div>
+                        <small class="text-muted">V=Venezolano, E=Extranjero, J=Jurídico, G=Gobierno, P=Pasaporte, SC=Sin Cédula</small>
                     </div>
 
                     <div class="row">

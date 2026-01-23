@@ -48,11 +48,13 @@ class Configuracion
     public function getEmpresaConfig()
     {
         return [
-            'nombre' => $this->getConfig('empresa_nombre', 'Sistema de Facturación'),
+            'nombre' => $this->getConfig('empresa_nombre', 'Mi Empresa'),
+            'tipo_rif' => $this->getConfig('empresa_tipo_rif', 'J'),
+            'rif' => $this->getConfig('empresa_rif', '00000000-0'),
             'direccion' => $this->getConfig('empresa_direccion', 'Dirección de la empresa'),
             'telefono' => $this->getConfig('empresa_telefono', '(000) 000-0000'),
             'email' => $this->getConfig('empresa_email', 'info@empresa.com'),
-            'impuesto_iva' => $this->getConfig('impuesto_iva', 19)
+            'impuesto_iva' => $this->getConfig('impuesto_iva', 16)
         ];
     }
 

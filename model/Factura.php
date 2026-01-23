@@ -36,11 +36,11 @@ class Factura
                 INSERT INTO facturas (
                     numero_factura, cliente_nombre, cliente_documento, cliente_telefono,
                     cliente_email, cliente_direccion, subtotal, impuestos, total, 
-                    observaciones, usuario_id
+                    tasa_bcv, porcentaje_iva, observaciones, usuario_id, usuario_nombre
                 ) VALUES (
                     :numero_factura, :cliente_nombre, :cliente_documento, :cliente_telefono,
                     :cliente_email, :cliente_direccion, :subtotal, :impuestos, :total,
-                    :observaciones, :usuario_id
+                    :tasa_bcv, :porcentaje_iva, :observaciones, :usuario_id, :usuario_nombre
                 )
             ');
 
@@ -53,8 +53,11 @@ class Factura
             $this->db->bind(':subtotal', $datosFactura['subtotal']);
             $this->db->bind(':impuestos', $datosFactura['impuestos']);
             $this->db->bind(':total', $datosFactura['total']);
+            $this->db->bind(':tasa_bcv', $datosFactura['tasa_bcv'] ?? null);
+            $this->db->bind(':porcentaje_iva', $datosFactura['porcentaje_iva'] ?? 0);
             $this->db->bind(':observaciones', $datosFactura['observaciones'] ?? '');
             $this->db->bind(':usuario_id', $datosFactura['usuario_id']);
+            $this->db->bind(':usuario_nombre', $datosFactura['usuario_nombre'] ?? '');
 
             $this->db->execute();
             $idFactura = $this->db->lastInsertId();

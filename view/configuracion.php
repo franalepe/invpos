@@ -21,6 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
     if ($formType === 'empresa') {
         $configModel->setConfig('empresa_nombre', trim($_POST['empresa_nombre']), 'Nombre de la empresa');
+        $configModel->setConfig('empresa_tipo_rif', trim($_POST['empresa_tipo_rif']), 'Tipo de RIF');
+        $configModel->setConfig('empresa_rif', trim($_POST['empresa_rif']), 'Número de RIF');
         $configModel->setConfig('empresa_direccion', trim($_POST['empresa_direccion']), 'Dirección de la empresa');
         $configModel->setConfig('empresa_telefono', trim($_POST['empresa_telefono']), 'Teléfono de la empresa');
         $configModel->setConfig('empresa_email', trim($_POST['empresa_email']), 'Email de la empresa');
@@ -68,9 +70,29 @@ include __DIR__ . '/templates/header.php';
                                 value="<?php echo htmlspecialchars($empresaConfig['nombre']); ?>">
                         </div>
                         <div class="col-md-6 mb-3">
+                            <label class="form-label">RIF</label>
+                            <div class="input-group">
+                                <select class="form-select" name="empresa_tipo_rif" style="max-width: 70px;">
+                                    <option value="J" <?php echo ($empresaConfig['tipo_rif'] ?? 'J') == 'J' ? 'selected' : ''; ?>>J</option>
+                                    <option value="G" <?php echo ($empresaConfig['tipo_rif'] ?? 'J') == 'G' ? 'selected' : ''; ?>>G</option>
+                                </select>
+                                <input type="text" class="form-control" name="empresa_rif" placeholder="00000000-0"
+                                    value="<?php echo htmlspecialchars($empresaConfig['rif'] ?? ''); ?>">
+                            </div>
+                            <small class="text-muted">J=Persona Jurídica (empresa), G=Gobierno (comuna/ente público)</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
                             <label class="form-label">Teléfono</label>
                             <input type="text" class="form-control" name="empresa_telefono"
                                 value="<?php echo htmlspecialchars($empresaConfig['telefono']); ?>">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="empresa_email"
+                                value="<?php echo htmlspecialchars($empresaConfig['email']); ?>">
                         </div>
                     </div>
 
@@ -82,16 +104,11 @@ include __DIR__ . '/templates/header.php';
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Email</label>
-                            <input type="email" class="form-control" name="empresa_email"
-                                value="<?php echo htmlspecialchars($empresaConfig['email']); ?>">
-                        </div>
-                        <div class="col-md-3 mb-3">
                             <label class="form-label">IVA (%)</label>
                             <input type="number" class="form-control" name="impuesto_iva" min="0" max="100" step="0.01"
                                 value="<?php echo htmlspecialchars($empresaConfig['impuesto_iva']); ?>">
                         </div>
-                        <div class="col-md-3 mb-3">
+                        <div class="col-md-6 mb-3">
                             <label class="form-label">Stock Mínimo Alerta</label>
                             <input type="number" class="form-control" name="stock_minimo_alerta" min="0"
                                 value="<?php echo htmlspecialchars($stockMinimo); ?>">

@@ -27,6 +27,7 @@ class ClienteController
             // Sanitizar datos
             $data = [
                 'nombre' => htmlspecialchars(trim($_POST['nombre'])),
+                'tipo_documento' => htmlspecialchars(trim($_POST['tipo_documento'] ?? 'V')),
                 'documento' => htmlspecialchars(trim($_POST['documento'] ?? '')),
                 'telefono' => htmlspecialchars(trim($_POST['telefono'] ?? '')),
                 'email' => htmlspecialchars(trim($_POST['email'] ?? '')),
@@ -59,6 +60,7 @@ class ClienteController
             $data = [
                 'id_cliente' => htmlspecialchars(trim($_POST['id_cliente'])),
                 'nombre' => htmlspecialchars(trim($_POST['nombre'])),
+                'tipo_documento' => htmlspecialchars(trim($_POST['tipo_documento'] ?? 'V')),
                 'documento' => htmlspecialchars(trim($_POST['documento'] ?? '')),
                 'telefono' => htmlspecialchars(trim($_POST['telefono'] ?? '')),
                 'email' => htmlspecialchars(trim($_POST['email'] ?? '')),
@@ -99,11 +101,22 @@ class ClienteController
 
     public function buscarClientes()
     {
-        if (isset($_GET['search'])) {
-            $search = htmlspecialchars(trim($_GET['search']));
-            header('Content-Type: application/json');
-            echo json_encode($this->clienteModel->getClientes($search));
+        $search = isset($_GET['q']) ? htmlspecialchars(trim($_GET['q'])) : '';
+        $clientes = $this->clienteModel->getClientes($search);
+        
+        // Convertir objetos a arrays si es necesario
+        $clientesArray = [];
+        if (!empty($clientes)) {
+            foreach ($clientes as $cliente) {
+                $clientesArray[] = is_object($cliente) ? (array)$cliente : $cliente;
+            }
         }
+        
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'clientes' => $clientesArray
+        ]);
     }
 }
 
@@ -133,6 +146,7 @@ if (isset($_GET['action'])) {
             }
             break;
         case 'search':
+        case 'buscar':
             $ClienteController->buscarClientes();
             break;
         default:

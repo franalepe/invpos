@@ -110,6 +110,7 @@ $bcvRate = BCVRate::getRate();
                             <td style="width: 60%;">
                                 <h3>${empresa.nombre}</h3>
                                 <p style="font-size: 12px;">
+                                    <strong>RIF: ${empresa.tipo_rif || 'J'}-${empresa.rif || '00000000-0'}</strong><br>
                                     ${empresa.direccion}<br>
                                     Tel: ${empresa.telefono}<br>
                                     Email: ${empresa.email}

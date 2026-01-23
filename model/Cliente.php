@@ -40,10 +40,11 @@ class Cliente
     public function addCliente($data)
     {
         $this->db->query('
-            INSERT INTO clientes (nombre, documento, telefono, email, direccion) 
-            VALUES (:nombre, :documento, :telefono, :email, :direccion)
+            INSERT INTO clientes (nombre, tipo_documento, documento, telefono, email, direccion) 
+            VALUES (:nombre, :tipo_doc, :documento, :telefono, :email, :direccion)
         ');
         $this->db->bind(':nombre', $data['nombre']);
+        $this->db->bind(':tipo_doc', $data['tipo_documento'] ?? 'V');
         $this->db->bind(':documento', $data['documento'] ?? '');
         $this->db->bind(':telefono', $data['telefono'] ?? '');
         $this->db->bind(':email', $data['email'] ?? '');
@@ -60,11 +61,12 @@ class Cliente
     {
         $this->db->query('
             UPDATE clientes 
-            SET nombre = :nombre, documento = :documento, telefono = :telefono, 
-                email = :email, direccion = :direccion
+            SET nombre = :nombre, tipo_documento = :tipo_doc, documento = :documento, 
+                telefono = :telefono, email = :email, direccion = :direccion
             WHERE id_cliente = :id
         ');
         $this->db->bind(':nombre', $data['nombre']);
+        $this->db->bind(':tipo_doc', $data['tipo_documento'] ?? 'V');
         $this->db->bind(':documento', $data['documento'] ?? '');
         $this->db->bind(':telefono', $data['telefono'] ?? '');
         $this->db->bind(':email', $data['email'] ?? '');

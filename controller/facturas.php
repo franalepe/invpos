@@ -23,72 +23,80 @@ class FacturaController
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // Verificar que el usuario esté logueado
             if (!isLoggedIn()) {
-                flash('factura', 'Debe iniciar sesión para crear facturas', 'alert alert-warning');
+                flash('venta', 'Debe iniciar sesión para crear notas de venta', 'alert alert-warning');
                 redirect('../view/login.php');
                 return;
             }
 
             // Obtener datos del cliente
             $clienteNombre = htmlspecialchars(trim($_POST['cliente_nombre']));
+            $tipoDocumento = htmlspecialchars(trim($_POST['tipo_documento'] ?? 'V'));
             $clienteDocumento = htmlspecialchars(trim($_POST['cliente_documento'] ?? ''));
             $clienteTelefono = htmlspecialchars(trim($_POST['cliente_telefono'] ?? ''));
             $clienteEmail = htmlspecialchars(trim($_POST['cliente_email'] ?? ''));
             $clienteDireccion = htmlspecialchars(trim($_POST['cliente_direccion'] ?? ''));
             $observaciones = htmlspecialchars(trim($_POST['observaciones'] ?? ''));
+            
+            // Obtener tasa BCV e IVA del formulario (históricos)
+            $tasaBCV = floatval($_POST['tasa_bcv'] ?? 0);
+            $porcentajeIVA = floatval($_POST['porcentaje_iva'] ?? 0);
 
             // Validar datos obligatorios
             if (empty($clienteNombre)) {
-                flash('factura', 'El nombre del cliente es obligatorio', 'alert alert-warning');
-                redirect('../view/factura.php');
+                flash('venta', 'El nombre del cliente es obligatorio', 'alert alert-warning');
+                redirect('../view/nueva_venta.php');
                 return;
             }
 
             // Obtener carrito
             $carrito = $this->carritoModel->getCarrito();
             if (empty($carrito)) {
-                flash('factura', 'El carrito está vacío', 'alert alert-warning');
-                redirect('../view/factura.php');
+                flash('venta', 'El carrito está vacío', 'alert alert-warning');
+                redirect('../view/nueva_venta.php');
                 return;
             }
 
             // Validar carrito
             $validacion = $this->carritoModel->validarCarrito();
             if (!$validacion['valido']) {
-                flash('factura', 'Error: ' . implode(', ', $validacion['errores']), 'alert alert-danger');
-                redirect('../view/factura.php');
+                flash('venta', 'Error: ' . implode(', ', $validacion['errores']), 'alert alert-danger');
+                redirect('../view/nueva_venta.php');
                 return;
             }
 
             // Calcular totales
             $totales = $this->carritoModel->calcularTotal();
 
-            // Preparar datos de factura
+            // Preparar datos de nota de venta
             $datosFactura = [
                 'cliente_nombre' => $clienteNombre,
-                'cliente_documento' => $clienteDocumento,
+                'cliente_documento' => $tipoDocumento . '-' . $clienteDocumento,
                 'cliente_telefono' => $clienteTelefono,
                 'cliente_email' => $clienteEmail,
                 'cliente_direccion' => $clienteDireccion,
                 'subtotal' => $totales['subtotal'],
                 'impuestos' => $totales['impuestos'],
                 'total' => $totales['total'],
+                'tasa_bcv' => $tasaBCV,
+                'porcentaje_iva' => $porcentajeIVA,
                 'observaciones' => $observaciones,
                 'usuario_id' => getUserId(),
                 'usuario_nombre' => getUserName()
             ];
 
-            // Crear factura
+            // Crear nota de venta
             $result = $this->facturaModel->createFactura($datosFactura, $carrito);
 
             if ($result['success']) {
                 // Limpiar carrito
                 $this->carritoModel->limpiarCarrito();
 
-                flash('factura', 'Factura creada exitosamente: ' . $result['numero_factura'], 'alert alert-success');
-                redirect('../view/imprimir_nota.php?id=' . $result['id_factura']);
+                flash('venta', 'Nota de venta creada exitosamente: NV-' . $result['numero_factura'], 'alert alert-success');
+                // Redirigir a vista previa integrada
+                redirect('../view/nueva_venta.php?nota_id=' . $result['id_factura']);
             } else {
-                flash('factura', $result['message'], 'alert alert-danger');
-                redirect('../view/factura.php');
+                flash('venta', $result['message'], 'alert alert-danger');
+                redirect('../view/nueva_venta.php');
             }
         }
     }

@@ -88,7 +88,7 @@ class UserController
             // Verificar que el usuario esté activo
             if ($user->IS_ACTIVE == 0) {
                 flash('login', 'Usuario inactivo. Contacte al administrador', 'alert alert-warning');
-                redirect('../view/login.php');
+                redirect('../view/recuperar.php');
                 return;
             }
 
