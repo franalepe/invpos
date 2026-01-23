@@ -18,7 +18,7 @@ class FacturaController
         $this->configModel = new Configuracion;
     }
 
-    public function procesar()
+   public function procesar()
     {
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // Verificar que el usuario esté logueado
@@ -75,7 +75,7 @@ class FacturaController
                 'cliente_email' => $clienteEmail,
                 'cliente_direccion' => $clienteDireccion,
                 'subtotal' => $totales['subtotal'],
-                'impuestos' => $totales['impuestos'],
+                'impuestos' => 0,
                 'total' => $totales['total'],
                 'tasa_bcv' => $tasaBCV,
                 'porcentaje_iva' => $porcentajeIVA,
