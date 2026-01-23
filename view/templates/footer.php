@@ -40,9 +40,9 @@
             });
         }
 
-        // Auto-hide alerts after 5 seconds
+        // Auto-hide alerts after 5 seconds (except permanent ones)
         setTimeout(function() {
-            document.querySelectorAll('.alert').forEach(function(alert) {
+            document.querySelectorAll('.alert:not(.alert-permanent):not(.alert-info)').forEach(function(alert) {
                 alert.style.transition = 'opacity 0.5s';
                 alert.style.opacity = '0';
                 setTimeout(() => alert.remove(), 500);

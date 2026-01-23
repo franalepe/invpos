@@ -147,19 +147,97 @@ include __DIR__ . '/templates/header.php';
     $(document).ready(function() {
         // Cargar estadísticas
         loadStats();
+        loadRecentActivity();
 
         function loadStats() {
-            // Cargar total de productos
+            // Cargar total de productos y contar stock bajo
             $.get('../controller/items.php?type=getAll', function(data) {
                 $('#total-productos').text(data.length);
+                
+                // Contar productos con stock bajo (menos de 5)
+                let stockBajo = 0;
+                data.forEach(function(item) {
+                    if (parseInt(item.STOCK) < 5) {
+                        stockBajo++;
+                    }
+                });
+                $('#stock-bajo').text(stockBajo);
             });
 
             // Cargar total de clientes
             $.get('../controller/clientes.php?action=getAll', function(data) {
-                $('#total-clientes').text(data.length);
+                if (Array.isArray(data)) {
+                    $('#total-clientes').text(data.length);
+                } else if (data.clientes) {
+                    $('#total-clientes').text(data.clientes.length);
+                }
             });
 
-            // Aquí puedes agregar más llamadas AJAX para cargar otras estadísticas
+            // Cargar facturas del mes
+            $.get('../controller/facturas.php?action=listar', function(response) {
+                if (response.success && response.facturas) {
+                    let facturas = response.facturas;
+                    let mesActual = new Date().getMonth();
+                    let anioActual = new Date().getFullYear();
+                    
+                    let facturasMes = 0;
+                    let totalVentas = 0;
+                    let facturasActivas = 0;
+                    
+                    facturas.forEach(function(f) {
+                        let fecha = new Date(f.fecha_creacion);
+                        if (fecha.getMonth() === mesActual && fecha.getFullYear() === anioActual) {
+                            facturasMes++;
+                            if (f.estado === 'activa') {
+                                totalVentas += parseFloat(f.total);
+                                facturasActivas++;
+                            }
+                        }
+                    });
+                    
+                    $('#facturas-mes').text(facturasMes);
+                    $('#ventas-mes').text('$' + totalVentas.toFixed(2));
+                    $('#facturas-activas').text(facturasActivas);
+                    $('#promedio-venta').text(facturasActivas > 0 ? '$' + (totalVentas / facturasActivas).toFixed(2) : '$0.00');
+                }
+            });
+        }
+
+        function loadRecentActivity() {
+            $.get('../controller/historial.php?action=getRecent&limit=10', function(response) {
+                let tbody = $('#recent-activity tbody');
+                
+                if (response.success && response.historial && response.historial.length > 0) {
+                    let html = '';
+                    response.historial.forEach(function(item) {
+                        let accion = '';
+                        let cantidad = '';
+                        
+                        if (item.stock_up) {
+                            accion = '<span class="badge bg-success">Entrada</span>';
+                            cantidad = '+' + item.stock_up;
+                        } else if (item.stock_down) {
+                            accion = '<span class="badge bg-danger">Salida</span>';
+                            cantidad = '-' + item.stock_down;
+                        }
+                        
+                        let fecha = new Date(item.fecha).toLocaleDateString('es-VE');
+                        
+                        html += `<tr>
+                            <td>${fecha}</td>
+                            <td>${item.nombre_producto || 'Producto'}</td>
+                            <td>${accion}</td>
+                            <td>${item.user_name}</td>
+                            <td>${cantidad}</td>
+                        </tr>`;
+                    });
+                    tbody.html(html);
+                } else {
+                    tbody.html('<tr><td colspan="5" class="text-center text-muted"><i class="bi bi-inbox"></i> Sin actividad reciente</td></tr>');
+                }
+            }).fail(function() {
+                $('#recent-activity tbody').html('<tr><td colspan="5" class="text-center text-muted"><i class="bi bi-inbox"></i> Sin actividad reciente</td></tr>');
+            });
         }
     });
 </script>

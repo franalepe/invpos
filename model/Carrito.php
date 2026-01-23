@@ -142,7 +142,7 @@ class Carrito
             $subtotal += $item['subtotal'];
         }
 
-        $porcentajeIva = $this->configModel->getConfig('impuesto_iva', 19);
+        $porcentajeIva = floatval($this->configModel->getConfig('impuesto_iva', 0));
         $impuestos = $subtotal * ($porcentajeIva / 100);
         $total = $subtotal + $impuestos;
 

@@ -287,8 +287,8 @@ $(document).ready(function() {
                         <textarea class="form-control" name="cliente_direccion" id="cliente_direccion" rows="2"></textarea>
                     </div>
 
-                    <!-- Guardar cliente para futuras compras -->
-                    <div class="form-check mb-3">
+                    <!-- Guardar cliente para futuras compras (solo visible si es cliente nuevo) -->
+                    <div class="form-check mb-3" id="divGuardarCliente">
                         <input class="form-check-input" type="checkbox" name="guardar_cliente" id="guardar_cliente" value="1">
                         <label class="form-check-label" for="guardar_cliente">
                             <i class="bi bi-person-plus"></i> Guardar cliente para futuras compras
@@ -425,7 +425,9 @@ $(document).ready(function() {
         $('#cliente_direccion').val(dir);
         $('#resultadosClientes').html('');
         $('#buscarCliente').val('');
-        $('#guardar_cliente').prop('checked', false); // Ya está guardado
+        $('#guardar_cliente').prop('checked', false);
+        // Ocultar checkbox porque es cliente existente
+        $('#divGuardarCliente').hide();
     }
 
     // Limpiar formulario cliente
@@ -437,6 +439,8 @@ $(document).ready(function() {
         $('#cliente_telefono').val('');
         $('#cliente_email').val('');
         $('#cliente_direccion').val('');
+        // Mostrar checkbox porque es cliente nuevo
+        $('#divGuardarCliente').show();
     }
 
     function addToCart(productId) {

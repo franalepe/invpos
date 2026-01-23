@@ -132,7 +132,7 @@ include __DIR__ . '/templates/header.php';
                     <input type="hidden" name="form_type" value="bcv">
                     
                     <!-- Estado Actual -->
-                    <div class="alert <?php echo $bcvCurrentRate['success'] ? 'alert-success' : 'alert-warning'; ?> mb-4">
+                    <div class="alert alert-permanent <?php echo $bcvCurrentRate['success'] ? 'alert-success' : 'alert-warning'; ?> mb-4">
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div>
                                 <i class="bi bi-<?php echo $bcvCurrentRate['success'] ? 'check-circle' : 'exclamation-triangle'; ?>"></i>
@@ -188,9 +188,36 @@ include __DIR__ . '/templates/header.php';
                         <br><small class="text-muted">Muestra la tasa del dólar en la parte superior de todas las páginas</small>
                     </div>
 
-                    <button type="submit" class="btn btn-gradient">
-                        <i class="bi bi-save"></i> Guardar Tasa BCV
-                    </button>
+                    <!-- Uso de API -->
+                    <?php $apiUsage = BCVRate::getApiUsage(); ?>
+                    <div class="alert alert-info mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong><i class="bi bi-cloud-arrow-down"></i> Uso de API (bcvapi.tech)</strong><br>
+                                <small class="text-muted">Consultas: <?php echo $apiUsage['usadas']; ?>/<?php echo $apiUsage['limite']; ?> (mes <?php echo $apiUsage['mes']; ?>)</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary fs-6"><?php echo $apiUsage['restantes']; ?> restantes</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-gradient">
+                            <i class="bi bi-save"></i> Guardar Tasa BCV
+                        </button>
+                        <button type="button" class="btn btn-outline-warning" onclick="forzarActualizacion()">
+                            <i class="bi bi-arrow-clockwise"></i> Forzar Actualización
+                        </button>
+                    </div>
+
+                    <script>
+                    function forzarActualizacion() {
+                        if (confirm('Esto consumirá 1 consulta de la API (tienes <?php echo $apiUsage['restantes']; ?> restantes). ¿Continuar?')) {
+                            window.location.href = '../controller/bcv.php?action=refresh';
+                        }
+                    }
+                    </script>
                 </form>
             </div>
         </div>

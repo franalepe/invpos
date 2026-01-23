@@ -91,18 +91,19 @@ $bcvRate = BCVRate::getRate();
                     let detalles = response.detalles;
                     let empresa = response.empresa;
                     
-                    // Calcular sobre Bs
-                    let subtotalUSD = parseFloat(nota.subtotal);
-                    let subtotalBs = tasaBCV > 0 ? subtotalUSD * tasaBCV : 0;
+                    // Usar tasa BCV HISTÓRICA guardada en la nota (no la actual)
+                    let tasaHistorica = parseFloat(nota.tasa_bcv) || 0;
                     
-                    // El IVA se calcula sobre el monto en Bs
-                    // Usamos el IVA que tenía la nota cuando se creó (calculado desde impuestos guardados)
-                    let impuestosUSD = parseFloat(nota.impuestos);
-                    let porcentajeIVA = subtotalUSD > 0 ? ((impuestosUSD / subtotalUSD) * 100).toFixed(0) : 0;
-                    let ivaBs = tasaBCV > 0 ? impuestosUSD * tasaBCV : 0;
+                    // Calcular sobre Bs usando tasa histórica
+                    let subtotalUSD = parseFloat(nota.subtotal);
+                    let subtotalBs = tasaHistorica > 0 ? subtotalUSD * tasaHistorica : 0;
+                    
+                    // El IVA histórico guardado en la nota
+                    let porcentajeIVA = parseFloat(nota.porcentaje_iva) || 0;
+                    let ivaBs = tasaHistorica > 0 ? subtotalBs * (porcentajeIVA / 100) : 0;
                     
                     let totalUSD = parseFloat(nota.total);
-                    let totalBs = tasaBCV > 0 ? totalUSD * tasaBCV : 0;
+                    let totalBs = tasaHistorica > 0 ? (subtotalBs + ivaBs) : 0;
 
                     let html = `
                     <table style="width: 100%;">
@@ -138,7 +139,7 @@ $bcvRate = BCVRate::getRate();
                                 ${nota.cliente_telefono ? 'Tel: ' + nota.cliente_telefono : ''}
                             </td>
                             <td style="width: 40%; text-align: right; font-size: 11px; color: #666;">
-                                ${tasaBCV > 0 ? `Tasa BCV: ${tasaBCV.toFixed(2)} Bs/$<br>Actualizado: ${tasaFuente}` : ''}
+                                ${tasaHistorica > 0 ? `Tasa BCV histórica: ${tasaHistorica.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs/$<br>IVA: ${porcentajeIVA}%` : 'Sin tasa registrada'}
                             </td>
                         </tr>
                     </table>
@@ -157,9 +158,9 @@ $bcvRate = BCVRate::getRate();
 
                     detalles.forEach(function(det) {
                         let precioUSD = parseFloat(det.precio_unitario);
-                        let precioBs = tasaBCV > 0 ? precioUSD * tasaBCV : 0;
+                        let precioBs = tasaHistorica > 0 ? precioUSD * tasaHistorica : 0;
                         let subtotDet = parseFloat(det.subtotal);
-                        let subtotBsDet = tasaBCV > 0 ? subtotDet * tasaBCV : 0;
+                        let subtotBsDet = tasaHistorica > 0 ? subtotDet * tasaHistorica : 0;
                         
                         html += `
                         <tr>
@@ -178,10 +179,10 @@ $bcvRate = BCVRate::getRate();
                                 <td colspan="3" class="text-end"><strong>Subtotal USD:</strong></td>
                                 <td>$${subtotalUSD.toFixed(2)}</td>
                             </tr>
-                            ${tasaBCV > 0 ? `
+                            ${tasaHistorica > 0 ? `
                             <tr>
                                 <td colspan="3" class="text-end"><strong>Subtotal Bs:</strong></td>
-                                <td>${formatBs(subtotalUSD)}</td>
+                                <td>Bs. ${subtotalBs.toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                             </tr>
                             <tr>
                                 <td colspan="3" class="text-end"><strong>IVA (${porcentajeIVA}%) en Bs:</strong></td>
@@ -197,10 +198,15 @@ $bcvRate = BCVRate::getRate();
                                 <td colspan="3" class="text-end"><strong>TOTAL USD:</strong></td>
                                 <td><strong>$${totalUSD.toFixed(2)}</strong></td>
                             </tr>
-                            ${tasaBCV > 0 ? `
+                            ${tasaHistorica > 0 ? `
                             <tr class="totales-bs">
                                 <td colspan="3" class="text-end"><strong>TOTAL Bs:</strong></td>
-                                <td><strong>${formatBs(totalUSD)}</strong></td>
+                                <td><strong>Bs. ${totalBs.toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="text-end text-muted" style="font-size: 11px;">
+                                    Tasa BCV histórica: ${tasaHistorica.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs/$
+                                </td>
                             </tr>
                             ` : ''}
                         </tfoot>

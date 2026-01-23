@@ -122,6 +122,9 @@ include __DIR__ . '/templates/header.php';
                         '<span class="badge bg-danger">Anulada</span>';
                     
                     let totalUSD = parseFloat(nota.total);
+                    // Usar tasa BCV HISTÓRICA guardada en la nota
+                    let tasaHistorica = parseFloat(nota.tasa_bcv) || 0;
+                    let totalBs = tasaHistorica > 0 ? (totalUSD * tasaHistorica).toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '---';
 
                     html += `
                     <tr>
@@ -129,7 +132,7 @@ include __DIR__ . '/templates/header.php';
                         <td>${new Date(nota.fecha_creacion).toLocaleDateString()}</td>
                         <td>${nota.cliente_nombre}</td>
                         <td>$${totalUSD.toFixed(2)}</td>
-                        <td class="text-success">${formatBs(totalUSD)}</td>
+                        <td class="text-success">Bs. ${totalBs}</td>
                         <td>${estadoBadge}</td>
                         <td>
                             <div class="btn-group btn-group-sm">
@@ -159,7 +162,10 @@ include __DIR__ . '/templates/header.php';
                 let detalles = response.detalles;
                 
                 let totalUSD = parseFloat(nota.total);
-                let totalBs = tasaBCV > 0 ? (totalUSD * tasaBCV).toFixed(2) : '---';
+                // Usar tasa BCV HISTÓRICA guardada en la nota
+                let tasaHistorica = parseFloat(nota.tasa_bcv) || 0;
+                let porcentajeIVA = parseFloat(nota.porcentaje_iva) || 0;
+                let totalBs = tasaHistorica > 0 ? (totalUSD * tasaHistorica).toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '---';
 
                 let html = `
                 <div class="text-center mb-4">
@@ -176,7 +182,8 @@ include __DIR__ . '/templates/header.php';
                     </div>
                     <div class="col-md-6 text-end">
                         <p>Estado: ${nota.estado === 'activa' ? '<span class="badge bg-success">Activa</span>' : '<span class="badge bg-danger">Anulada</span>'}</p>
-                        ${tasaBCV > 0 ? `<p class="text-muted small">Tasa BCV: ${tasaBCV.toFixed(2)} Bs/$</p>` : ''}
+                        ${tasaHistorica > 0 ? `<p class="text-muted small">Tasa BCV histórica: ${tasaHistorica.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs/$</p>` : ''}
+                        ${porcentajeIVA > 0 ? `<p class="text-muted small">IVA: ${porcentajeIVA}%</p>` : ''}
                     </div>
                 </div>
                 
@@ -211,7 +218,7 @@ include __DIR__ . '/templates/header.php';
                             <td>$${parseFloat(nota.subtotal).toFixed(2)}</td>
                         </tr>
                         <tr>
-                            <td colspan="3" class="text-end"><strong>Impuestos:</strong></td>
+                            <td colspan="3" class="text-end"><strong>IVA (${porcentajeIVA}%):</strong></td>
                             <td>$${parseFloat(nota.impuestos).toFixed(2)}</td>
                         </tr>
                         <tr class="table-primary">

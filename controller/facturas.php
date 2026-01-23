@@ -91,6 +91,24 @@ class FacturaController
                 // Limpiar carrito
                 $this->carritoModel->limpiarCarrito();
 
+                // Guardar cliente para futuras compras si se marcó el checkbox
+                $guardarCliente = isset($_POST['guardar_cliente']) && $_POST['guardar_cliente'] == '1';
+                $clienteIdExistente = !empty($_POST['cliente_id']) ? intval($_POST['cliente_id']) : 0;
+                
+                if ($guardarCliente && $clienteIdExistente == 0 && !empty($clienteNombre)) {
+                    require_once __DIR__ . "/../model/Cliente.php";
+                    $clienteModel = new Cliente();
+                    $clienteData = [
+                        'nombre' => $clienteNombre,
+                        'tipo_documento' => $tipoDocumento,
+                        'documento' => $clienteDocumento,
+                        'telefono' => $clienteTelefono,
+                        'email' => $clienteEmail,
+                        'direccion' => $clienteDireccion
+                    ];
+                    $clienteModel->addCliente($clienteData);
+                }
+
                 flash('venta', 'Nota de venta creada exitosamente: NV-' . $result['numero_factura'], 'alert alert-success');
                 // Redirigir a vista previa integrada
                 redirect('../view/nueva_venta.php?nota_id=' . $result['id_factura']);

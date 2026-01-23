@@ -221,7 +221,7 @@ CREATE TABLE `users` (
 
 -- Usuario administrador por defecto (password: password, secretWord: secret)
 INSERT INTO `users` (`userName`, `userUid`, `userPwd`, `IS_ADMIN`, `IS_ACTIVE`, `secretWord`) VALUES
-('Administrador', 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, 1, '$2y$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGpA4k.KD7upIMeyMBdlQheOG');
+('Administrador', 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, 1, '$2y$10$H4RDavaqnwJuI5nRL4KqnevCOzQ0geut4YM9uHhAC2M6mjk6d9qiq');
 
 COMMIT;
 
