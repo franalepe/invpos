@@ -18,7 +18,7 @@ class FacturaController
         $this->configModel = new Configuracion;
     }
 
-    public function procesar()
+   public function procesar()
     {
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // Verificar que el usuario esté logueado
@@ -28,19 +28,63 @@ class FacturaController
                 return;
             }
 
-            // Obtener datos del cliente
-            $clienteNombre = htmlspecialchars(trim($_POST['cliente_nombre']));
-            $clienteDocumento = htmlspecialchars(trim($_POST['cliente_documento'] ?? ''));
-            $clienteTelefono = htmlspecialchars(trim($_POST['cliente_telefono'] ?? ''));
-            $clienteEmail = htmlspecialchars(trim($_POST['cliente_email'] ?? ''));
-            $clienteDireccion = htmlspecialchars(trim($_POST['cliente_direccion'] ?? ''));
+            // Verificar qué tipo de cliente se está procesando
+            $clienteId = $_POST['cliente_id'] ?? '';
+
+            if ($clienteId !== '' && $clienteId !== 'nuevo') {
+                // Cliente existente: obtener datos de la BD
+                require_once __DIR__ . '/../model/Cliente.php';
+                $clienteModel = new Cliente();
+                $cliente = $clienteModel->getClienteById($clienteId);
+
+                if (!$cliente) {
+                    flash('factura', 'Cliente no encontrado', 'alert alert-danger');
+                    redirect('../view/nueva_venta.php');
+                    return;
+                }
+
+                $clienteNombre = $cliente->nombre;
+                $clienteDocumento = $cliente->documento ?? '';
+                $clienteTelefono = $cliente->telefono ?? '';
+                $clienteEmail = $cliente->email ?? '';
+                $clienteDireccion = $cliente->direccion ?? '';
+            } else {
+                // Cliente nuevo: obtener datos del formulario
+                $clienteNombre = htmlspecialchars(trim($_POST['cliente_nombre'] ?? ''));
+                $clienteDocumento = htmlspecialchars(trim($_POST['cliente_documento'] ?? ''));
+                $clienteTelefono = htmlspecialchars(trim($_POST['cliente_telefono'] ?? ''));
+                $clienteEmail = htmlspecialchars(trim($_POST['cliente_email'] ?? ''));
+                $clienteDireccion = htmlspecialchars(trim($_POST['cliente_direccion'] ?? ''));
+
+                // Validar nombre obligatorio
+                if (empty($clienteNombre)) {
+                    flash('factura', 'El nombre del cliente es obligatorio', 'alert alert-warning');
+                    redirect('../view/nueva_venta.php');
+                    return;
+                }
+            }
+
             $observaciones = htmlspecialchars(trim($_POST['observaciones'] ?? ''));
 
-            // Validar datos obligatorios
-            if (empty($clienteNombre)) {
-                flash('factura', 'El nombre del cliente es obligatorio', 'alert alert-warning');
-                redirect('../view/factura.php');
-                return;
+            // Si es un cliente nuevo y se marcó la opción de guardar, registrarlo en la BD
+            if ($clienteId === 'nuevo' && isset($_POST['guardar_cliente']) && $_POST['guardar_cliente'] == '1') {
+                require_once __DIR__ . '/../model/Cliente.php';
+                $clienteModel = new Cliente();
+
+                $datosCliente = [
+                    'nombre' => $clienteNombre,
+                    'documento' => $clienteDocumento,
+                    'telefono' => $clienteTelefono,
+                    'email' => $clienteEmail,
+                    'direccion' => $clienteDireccion
+                ];
+
+                $nuevoClienteId = $clienteModel->addCliente($datosCliente);
+
+                if ($nuevoClienteId) {
+                    // Cliente guardado exitosamente
+                    // Podríamos usar este ID si quisiéramos, pero no es necesario
+                }
             }
 
             // Obtener carrito
@@ -70,7 +114,7 @@ class FacturaController
                 'cliente_email' => $clienteEmail,
                 'cliente_direccion' => $clienteDireccion,
                 'subtotal' => $totales['subtotal'],
-                'impuestos' => $totales['impuestos'],
+                'impuestos' => 0,
                 'total' => $totales['total'],
                 'observaciones' => $observaciones,
                 'usuario_id' => getUserId(),

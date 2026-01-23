@@ -102,33 +102,55 @@ $totales = $carritoModel->calcularTotal();
         </div>
 
         <!-- Datos del Cliente -->
-        <div class="card">
+       <div class="card">
             <div class="card-body">
                 <h5 class="card-title"><i class="bi bi-person"></i> Datos del Cliente</h5>
                 <form action="../controller/facturas.php?action=procesar" method="POST" id="formFactura">
+                    <!-- Selector de Cliente -->
                     <div class="mb-3">
-                        <label class="form-label">Nombre *</label>
-                        <input type="text" class="form-control" name="cliente_nombre" required>
+                        <label class="form-label">Cliente *</label>
+                        <select class="form-select" id="selectCliente" name="cliente_id" required>
+                            <option value="">Seleccione un cliente...</option>
+                            <option value="nuevo">➕ Registrar nuevo cliente</option>
+                        </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Documento</label>
-                        <input type="text" class="form-control" name="cliente_documento">
-                    </div>
+                    <!-- Campos para nuevo cliente (ocultos por defecto) -->
+                    <div id="clienteFields" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" name="cliente_nombre" id="cliente_nombre">
+                        </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Teléfono</label>
-                        <input type="text" class="form-control" name="cliente_telefono">
-                    </div>
+                        <div class="mb-3">
+                            <label class="form-label">Documento</label>
+                            <input type="text" class="form-control" name="cliente_documento" id="cliente_documento">
+                        </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" class="form-control" name="cliente_email">
-                    </div>
+                        <div class="mb-3">
+                            <label class="form-label">Teléfono</label>
+                            <input type="text" class="form-control" name="cliente_telefono" id="cliente_telefono">
+                        </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Dirección</label>
-                        <textarea class="form-control" name="cliente_direccion" rows="2"></textarea>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="cliente_email" id="cliente_email">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Dirección</label>
+                            <textarea class="form-control" name="cliente_direccion" id="cliente_direccion" rows="2"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="guardar_cliente" id="guardar_cliente" value="1">
+                                <label class="form-check-label" for="guardar_cliente">
+                                    <i class="bi bi-person-plus"></i> Guardar cliente en la base de datos
+                                </label>
+                                <div class="form-text">Si activas esta opción, el cliente quedará registrado para futuras ventas</div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="mb-3">
@@ -152,7 +174,31 @@ $totales = $carritoModel->calcularTotal();
 
 <script>
     $(document).ready(function() {
+        // Cargar clientes al iniciar
+        loadClientes();
+
         let searchTimeout;
+
+        // Manejar cambio en selector de cliente
+        $('#selectCliente').on('change', function() {
+            let valor = $(this).val();
+
+            if (valor === 'nuevo') {
+                // Mostrar campos para nuevo cliente
+                $('#clienteFields').slideDown();
+                $('#cliente_nombre').attr('required', true);
+                limpiarCamposCliente();
+            } else if (valor && valor !== '') {
+                // Cliente existente: ocultar campos
+                $('#clienteFields').slideUp();
+                $('#cliente_nombre').removeAttr('required');
+            } else {
+                // Sin selección
+                $('#clienteFields').slideUp();
+                $('#cliente_nombre').removeAttr('required');
+                limpiarCamposCliente();
+            }
+        });
 
         $('#searchProductSale').on('keyup', function() {
             clearTimeout(searchTimeout);
@@ -233,6 +279,27 @@ $totales = $carritoModel->calcularTotal();
                 location.reload();
             });
         }
+    }
+
+    function loadClientes() {
+        $.get('../controller/clientes.php?action=getAll', function(clientes) {
+            let options = '<option value="">Seleccione un cliente...</option>';
+            options += '<option value="nuevo">➕ Registrar nuevo cliente</option>';
+
+            clientes.forEach(function(cliente) {
+                options += `<option value="${cliente.id_cliente}">${cliente.nombre}${cliente.documento ? ' - ' + cliente.documento : ''}</option>`;
+            });
+
+            $('#selectCliente').html(options);
+        });
+    }
+
+    function limpiarCamposCliente() {
+        $('#cliente_nombre').val('');
+        $('#cliente_documento').val('');
+        $('#cliente_telefono').val('');
+        $('#cliente_email').val('');
+        $('#cliente_direccion').val('');
     }
 </script>
 
