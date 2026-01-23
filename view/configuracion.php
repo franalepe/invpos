@@ -30,7 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } elseif ($formType === 'bcv') {
         $internetEnabled = isset($_POST['bcv_internet_enabled']);
         $manualRate = floatval($_POST['bcv_manual_rate'] ?? 0);
-        BCVRate::saveManualRate($manualRate, $internetEnabled);
+        $showTicker = isset($_POST['bcv_show_ticker']);
+        BCVRate::saveManualRate($manualRate, $internetEnabled, $showTicker);
         flash('config', 'Configuración de tasa BCV guardada correctamente', 'alert alert-success');
     }
     
@@ -156,6 +157,18 @@ include __DIR__ . '/templates/header.php';
                             <span class="input-group-text">Bs</span>
                         </div>
                         <small class="text-muted">Ingrese la tasa manualmente cuando la opción de internet esté deshabilitada</small>
+                    </div>
+
+                    <hr>
+
+                    <!-- Mostrar Ticker -->
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="bcv_show_ticker" 
+                               name="bcv_show_ticker" <?php echo $bcvSettings['show_ticker'] ? 'checked' : ''; ?>>
+                        <label class="form-check-label" for="bcv_show_ticker">
+                            <strong>Mostrar barra de tasa BCV en el sistema</strong>
+                        </label>
+                        <br><small class="text-muted">Muestra la tasa del dólar en la parte superior de todas las páginas</small>
                     </div>
 
                     <button type="submit" class="btn btn-gradient">

@@ -2,6 +2,7 @@
 <?php
 require_once __DIR__ . '/../../helpers/bcv_rate.php';
 $bcvData = BCVRate::getRate();
+$showBcvTicker = BCVRate::showTicker();
 ?>
 <html lang="es">
 
@@ -402,12 +403,17 @@ $bcvData = BCVRate::getRate();
         }
 
         .main-content {
-            margin-top: 32px; /* Espacio para ticker */
+            margin-top: 0; /* Se ajusta dinámicamente */
+        }
+
+        body.with-ticker .main-content {
+            margin-top: 32px;
         }
     </style>
 </head>
 
-<body>
+<body class="<?php echo $showBcvTicker ? 'with-ticker' : ''; ?>">
+    <?php if ($showBcvTicker): ?>
     <!-- Ticker BCV -->
     <div class="bcv-ticker">
         <div class="bcv-ticker-content">
@@ -415,14 +421,15 @@ $bcvData = BCVRate::getRate();
                 <span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong> | Actualizado: <?php echo $bcvData['fecha']; ?></span>
                 <span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong> | Actualizado: <?php echo $bcvData['fecha']; ?></span>
             <?php elseif ($bcvData['source'] === 'manual' && $bcvData['rate'] == 0): ?>
-                <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: Opción deshabilitada - Configure la tasa manual</span>
-                <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: Opción deshabilitada - Configure la tasa manual</span>
+                <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: Configure la tasa manual en Configuración</span>
+                <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: Configure la tasa manual en Configuración</span>
             <?php else: ?>
                 <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: ??? - No se pudo obtener la tasa</span>
                 <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: ??? - No se pudo obtener la tasa</span>
             <?php endif; ?>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- Sidebar -->
     <div class="sidebar">

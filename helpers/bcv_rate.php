@@ -35,14 +35,16 @@ class BCVRate
 
         // Intentar obtener del cache
         $cached = self::getFromCache($db);
-        if ($cached !== null) {
-            $fechaCache = self::getConfig($db, 'bcv_cache_fecha', '');
+        $fechaCache = self::getConfig($db, 'bcv_cache_fecha', '');
+        
+        // Si hay cache pero no tiene fecha, forzar refetch de la API
+        if ($cached !== null && !empty($fechaCache)) {
             return [
                 'rate' => $cached,
                 'source' => 'cache',
                 'success' => true,
                 'message' => 'BCV',
-                'fecha' => $fechaCache ?: 'Fecha no disponible'
+                'fecha' => $fechaCache
             ];
         }
 
@@ -244,11 +246,12 @@ class BCVRate
     /**
      * Guarda configuración manual de tasa
      */
-    public static function saveManualRate($rate, $internetEnabled)
+    public static function saveManualRate($rate, $internetEnabled, $showTicker = true)
     {
         $db = new DB();
         self::setConfig($db, 'bcv_internet_enabled', $internetEnabled ? '1' : '0');
         self::setConfig($db, 'bcv_manual_rate', $rate);
+        self::setConfig($db, 'bcv_show_ticker', $showTicker ? '1' : '0');
         return true;
     }
 
@@ -260,7 +263,17 @@ class BCVRate
         $db = new DB();
         return [
             'internet_enabled' => self::getConfig($db, 'bcv_internet_enabled', '1') === '1',
-            'manual_rate' => floatval(self::getConfig($db, 'bcv_manual_rate', '0'))
+            'manual_rate' => floatval(self::getConfig($db, 'bcv_manual_rate', '0')),
+            'show_ticker' => self::getConfig($db, 'bcv_show_ticker', '1') === '1'
         ];
+    }
+
+    /**
+     * Verifica si se debe mostrar el ticker
+     */
+    public static function showTicker()
+    {
+        $db = new DB();
+        return self::getConfig($db, 'bcv_show_ticker', '1') === '1';
     }
 }

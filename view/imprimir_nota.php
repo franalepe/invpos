@@ -75,7 +75,7 @@ $bcvRate = BCVRate::getRate();
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
     <script>
         const tasaBCV = <?php echo $bcvRate['success'] ? $bcvRate['rate'] : 0; ?>;
-        const tasaFuente = '<?php echo $bcvRate["message"]; ?>';
+        const tasaFuente = '<?php echo $bcvRate["fecha"] ?? ""; ?>';
 
         function formatBs(usd) {
             if (tasaBCV > 0) {
@@ -91,8 +91,18 @@ $bcvRate = BCVRate::getRate();
                     let detalles = response.detalles;
                     let empresa = response.empresa;
                     
+                    // Calcular sobre Bs
+                    let subtotalUSD = parseFloat(nota.subtotal);
+                    let subtotalBs = tasaBCV > 0 ? subtotalUSD * tasaBCV : 0;
+                    
+                    // El IVA se calcula sobre el monto en Bs
+                    // Usamos el IVA que tenía la nota cuando se creó (calculado desde impuestos guardados)
+                    let impuestosUSD = parseFloat(nota.impuestos);
+                    let porcentajeIVA = subtotalUSD > 0 ? ((impuestosUSD / subtotalUSD) * 100).toFixed(0) : 0;
+                    let ivaBs = tasaBCV > 0 ? impuestosUSD * tasaBCV : 0;
+                    
                     let totalUSD = parseFloat(nota.total);
-                    let totalBs = tasaBCV > 0 ? (totalUSD * tasaBCV) : 0;
+                    let totalBs = tasaBCV > 0 ? totalUSD * tasaBCV : 0;
 
                     let html = `
                     <table style="width: 100%;">
@@ -127,7 +137,7 @@ $bcvRate = BCVRate::getRate();
                                 ${nota.cliente_telefono ? 'Tel: ' + nota.cliente_telefono : ''}
                             </td>
                             <td style="width: 40%; text-align: right; font-size: 11px; color: #666;">
-                                ${tasaBCV > 0 ? `Tasa BCV: ${tasaBCV.toFixed(2)} Bs/$<br>${tasaFuente}` : ''}
+                                ${tasaBCV > 0 ? `Tasa BCV: ${tasaBCV.toFixed(2)} Bs/$<br>Actualizado: ${tasaFuente}` : ''}
                             </td>
                         </tr>
                     </table>
@@ -136,8 +146,8 @@ $bcvRate = BCVRate::getRate();
                         <thead class="table-light">
                             <tr>
                                 <th>Producto</th>
-                                <th style="width: 80px;">P. Unit.</th>
-                                <th style="width: 60px;">Cant.</th>
+                                <th style="width: 90px;">P. Unit.</th>
+                                <th style="width: 50px;">Cant.</th>
                                 <th style="width: 100px;">Subtotal</th>
                             </tr>
                         </thead>
@@ -145,12 +155,17 @@ $bcvRate = BCVRate::getRate();
                 `;
 
                     detalles.forEach(function(det) {
+                        let precioUSD = parseFloat(det.precio_unitario);
+                        let precioBs = tasaBCV > 0 ? precioUSD * tasaBCV : 0;
+                        let subtotDet = parseFloat(det.subtotal);
+                        let subtotBsDet = tasaBCV > 0 ? subtotDet * tasaBCV : 0;
+                        
                         html += `
                         <tr>
                             <td>${det.nombre_producto}</td>
-                            <td>$${parseFloat(det.precio_unitario).toFixed(2)}</td>
+                            <td>$${precioUSD.toFixed(2)}</td>
                             <td>${det.cantidad}</td>
-                            <td>$${parseFloat(det.subtotal).toFixed(2)}</td>
+                            <td>$${subtotDet.toFixed(2)}</td>
                         </tr>
                     `;
                     });
@@ -159,13 +174,24 @@ $bcvRate = BCVRate::getRate();
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
-                                <td>$${parseFloat(nota.subtotal).toFixed(2)}</td>
+                                <td colspan="3" class="text-end"><strong>Subtotal USD:</strong></td>
+                                <td>$${subtotalUSD.toFixed(2)}</td>
+                            </tr>
+                            ${tasaBCV > 0 ? `
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Subtotal Bs:</strong></td>
+                                <td>${formatBs(subtotalUSD)}</td>
                             </tr>
                             <tr>
-                                <td colspan="3" class="text-end"><strong>IVA (${empresa.impuesto_iva}%):</strong></td>
-                                <td>$${parseFloat(nota.impuestos).toFixed(2)}</td>
+                                <td colspan="3" class="text-end"><strong>IVA (${porcentajeIVA}%) en Bs:</strong></td>
+                                <td>Bs. ${ivaBs.toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                             </tr>
+                            ` : `
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>IVA (${porcentajeIVA}%):</strong></td>
+                                <td>$${impuestosUSD.toFixed(2)}</td>
+                            </tr>
+                            `}
                             <tr class="table-primary">
                                 <td colspan="3" class="text-end"><strong>TOTAL USD:</strong></td>
                                 <td><strong>$${totalUSD.toFixed(2)}</strong></td>
