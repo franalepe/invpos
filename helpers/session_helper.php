@@ -1,4 +1,4 @@
-0<?php
+<?php
 /**
  * INVPOS - Session Helper con Seguridad Avanzada
  * Incluye: Cookies seguras, CSRF tokens, Dispositivos confiables
