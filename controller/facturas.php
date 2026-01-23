@@ -85,7 +85,7 @@ class FacturaController
                 $this->carritoModel->limpiarCarrito();
 
                 flash('factura', 'Factura creada exitosamente: ' . $result['numero_factura'], 'alert alert-success');
-                redirect('../view/imprimir_factura.php?id=' . $result['id_factura']);
+                redirect('../view/imprimir_nota.php?id=' . $result['id_factura']);
             } else {
                 flash('factura', $result['message'], 'alert alert-danger');
                 redirect('../view/factura.php');
