@@ -122,7 +122,7 @@ class User
     // Bloquear usuario
     public function lockUser($userId, $minutes = 30)
     {
-        $this->db->query('UPDATE users SET locked_until = DATE_ADD(NOW(), INTERVAL :minutes MINUTE) WHERE userId = :userId');
+        $this->db->query('UPDATE users SET IS_ACTIVE = 0, locked_until = DATE_ADD(NOW(), INTERVAL :minutes MINUTE) WHERE userId = :userId');
         $this->db->bind(':minutes', $minutes);
         $this->db->bind(':userId', $userId);
         return $this->db->execute();
@@ -131,7 +131,7 @@ class User
     // Desbloquear usuario (resetear intentos)
     public function unlockUser($userId)
     {
-        $this->db->query('UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE userId = :userId');
+        $this->db->query('UPDATE users SET IS_ACTIVE = 1, failed_attempts = 0, locked_until = NULL WHERE userId = :userId');
         $this->db->bind(':userId', $userId);
         return $this->db->execute();
     }
