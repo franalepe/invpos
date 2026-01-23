@@ -148,12 +148,28 @@ class BCVRate
         if ($httpCode === 200 && $response) {
             $data = json_decode($response, true);
             
-            if (isset($data['usd'])) {
+            // La API devuelve los datos dentro de 'current'
+            if (isset($data['current'])) {
+                $current = $data['current'];
+                $usd = isset($current['usd']) ? str_replace(',', '.', $current['usd']) : 0;
+                $eur = isset($current['eur']) ? str_replace(',', '.', $current['eur']) : 0;
+                $fechaFormateada = isset($current['date']) ? self::formatearFecha($current['date']) : 'Hoy';
+                
+                return [
+                    'rate' => floatval($usd),
+                    'euro' => floatval($eur),
+                    'fecha' => $fechaFormateada
+                ];
+            }
+            // Fallback para estructura anterior (usd directo)
+            elseif (isset($data['usd'])) {
+                $usd = str_replace(',', '.', $data['usd']);
+                $eur = isset($data['eur']) ? str_replace(',', '.', $data['eur']) : 0;
                 $fechaFormateada = isset($data['date']) ? self::formatearFecha($data['date']) : 'Hoy';
                 
                 return [
-                    'rate' => floatval($data['usd']),
-                    'euro' => isset($data['eur']) ? floatval($data['eur']) : 0,
+                    'rate' => floatval($usd),
+                    'euro' => floatval($eur),
                     'fecha' => $fechaFormateada
                 ];
             }

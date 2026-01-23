@@ -328,6 +328,7 @@ $showBcvTicker = BCVRate::showTicker();
             .toggle-panel h1 { font-size: 26px; }
             .logo-text { font-size: 22px; }
         }
+    </style>
 </head>
 <body>
     <?php if ($showBcvTicker && $bcvData['success']): ?>

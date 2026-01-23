@@ -94,8 +94,9 @@ class UserController
 
             // Verificar si tiene 2FA activado Y no es dispositivo confiable
             if ($user->totp_enabled && !isTrustedDevice($user->userId)) {
-                // Guardar usuario pendiente de 2FA
+                // Guardar usuario pendiente de 2FA y el módulo seleccionado
                 $_SESSION['pending_2fa_user'] = $user->userId;
+                $_SESSION['pending_modulo'] = isset($_POST['modulo']) && $_POST['modulo'] === 'inventario' ? 'inventario' : 'ventas';
                 redirect('../view/verificar_2fa.php');
                 return;
             }

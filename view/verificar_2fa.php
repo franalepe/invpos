@@ -38,6 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $_SESSION['userUid'] = $user->userUid;
         $_SESSION['isAdmin'] = $user->IS_ADMIN;
         
+        // Recuperar el módulo seleccionado durante el login
+        $_SESSION['modulo'] = isset($_SESSION['pending_modulo']) ? $_SESSION['pending_modulo'] : 'ventas';
+        
         $userModel->updateLastLogin($user->userId);
         $userModel->updateLast2FAVerify($user->userId);
         
@@ -50,7 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             AuditLog::log('TRUST_DEVICE', 'Dispositivo marcado como confiable por 30 días');
         }
         
+        // Limpiar datos pendientes
         unset($_SESSION['pending_2fa_user']);
+        unset($_SESSION['pending_modulo']);
         
         redirect('dashboard.php');
     } else {
