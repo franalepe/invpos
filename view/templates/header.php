@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<?php
+require_once __DIR__ . '/../../helpers/bcv_rate.php';
+$bcvData = BCVRate::getRate();
+?>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo $pageTitle ?? 'INVPOS'; ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <style>
+        :root {
+            /* Tema Claro - Mandarina */
+            --primary: #FF8C00;
+            --primary-dark: #E67E00;
+            --primary-light: #FFA333;
+            --primary-gradient: linear-gradient(135deg, #FF8C00 0%, #E67E00 100%);
+            --sidebar-width: 250px;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            /* Tema Oscuro */
+            --primary: #FF8C00;
+            --primary-dark: #CC7000;
+            --primary-light: #FFB347;
+            --primary-gradient: linear-gradient(135deg, #FF8C00 0%, #CC7000 100%);
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #ffffff;
+            --text-muted: #aaaaaa;
+            --border-color: #444444;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--primary-gradient);
+            color: white;
+            padding: 20px 0;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-brand h4 {
+            margin: 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-brand h4 i {
+            font-size: 1.5rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+            padding-left: 16px;
+        }
+
+        .sidebar-menu li a i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            background: var(--bg-color);
+        }
+
+        .top-navbar {
+            background: var(--card-bg);
+            padding: 15px 30px;
+            box-shadow: 0 2px 4px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .top-navbar h5 {
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .content-area {
+            padding: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px var(--shadow);
+            transition: transform 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-card.primary .icon {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .stat-card.success .icon {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .stat-card.warning .icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .stat-card.info .icon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .stat-card h3, .stat-card p {
+            color: var(--text-color);
+        }
+
+        .stat-card p {
+            color: var(--text-muted);
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+        }
+
+        .btn-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.3);
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px var(--shadow);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .card-body {
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .table-responsive {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .table {
+            color: var(--text-color);
+        }
+
+        .table thead th {
+            border-bottom-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .table td, .table th {
+            border-top-color: var(--border-color);
+        }
+
+        .form-control, .form-select {
+            background: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: var(--card-bg);
+            border-color: var(--primary);
+            color: var(--text-color);
+            box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            background: var(--primary-gradient);
+            color: white;
+            border-bottom: none;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .modal-body, .modal-footer {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        /* Toggle Modo Oscuro */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .theme-toggle i {
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+
+        .toggle-switch-mini {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            background: var(--border-color);
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .toggle-switch-mini::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: var(--primary);
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: 0.3s;
+        }
+
+        [data-theme="dark"] .toggle-switch-mini::before {
+            left: 19px;
+        }
+
+        /* Dropdown */
+        .dropdown-menu {
+            background: var(--card-bg);
+            border-color: var(--border-color);
+        }
+
+        .dropdown-item {
+            color: var(--text-color);
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-color);
+            color: var(--primary);
+        }
+
+        .dropdown-divider {
+            border-color: var(--border-color);
+        }
+
+        .btn-link {
+            color: var(--text-color);
+        }
+
+        .btn-link:hover {
+            color: var(--primary);
+        }
+
+        /* Badges */
+        .badge.bg-primary {
+            background: var(--primary) !important;
+        }
+
+        /* Alertas */
+        .alert {
+            border: none;
+            border-radius: 8px;
+        }
+
+        /* Ticker BCV */
+        .bcv-ticker {
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 6px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .bcv-ticker-content {
+            display: inline-block;
+            animation: ticker-scroll 20s linear infinite;
+        }
+
+        .bcv-ticker-content span {
+            display: inline-block;
+            padding: 0 50px;
+        }
+
+        .bcv-ticker i {
+            margin-right: 8px;
+        }
+
+        @keyframes ticker-scroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .main-content {
+            margin-top: 32px; /* Espacio para ticker */
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Ticker BCV -->
+    <div class="bcv-ticker">
+        <div class="bcv-ticker-content">
+            <?php if ($bcvData['success']): ?>
+                <span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong> | Actualizado: <?php echo $bcvData['fecha']; ?></span>
+                <span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong> | Actualizado: <?php echo $bcvData['fecha']; ?></span>
+            <?php elseif ($bcvData['source'] === 'manual' && $bcvData['rate'] == 0): ?>
+                <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: Opción deshabilitada - Configure la tasa manual</span>
+                <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: Opción deshabilitada - Configure la tasa manual</span>
+            <?php else: ?>
+                <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: ??? - No se pudo obtener la tasa</span>
+                <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: ??? - No se pudo obtener la tasa</span>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h4><i class="bi bi-car-front"></i> INVPOS</h4>
+            <small>Inventario y Registro</small>
+        </div>
+
+        <ul class="sidebar-menu">
+            <li>
+                <a href="dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'dashboard.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <li class="mt-3">
+                <div class="px-3 mb-2">
+                    <small class="text-white-50">INVENTARIO</small>
+                </div>
+            </li>
+            <li>
+                <a href="productos.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'productos.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Productos</span>
+                </a>
+            </li>
+            <li>
+                <a href="categorias.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'categorias.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-tags"></i>
+                    <span>Categorías</span>
+                </a>
+            </li>
+            <li>
+                <a href="marcas.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'marcas.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-award"></i>
+                    <span>Marcas</span>
+                </a>
+            </li>
+
+            <li class="mt-3">
+                <div class="px-3 mb-2">
+                    <small class="text-white-50">VENTAS</small>
+                </div>
+            </li>
+            <li>
+                <a href="nueva_venta.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'nueva_venta.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-cart-plus"></i>
+                    <span>Nueva Venta</span>
+                </a>
+            </li>
+            <li>
+                <a href="facturas.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'facturas.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-receipt"></i>
+                    <span>Notas de Venta</span>
+                </a>
+            </li>
+            <li>
+                <a href="clientes.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'clientes.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-people"></i>
+                    <span>Clientes</span>
+                </a>
+            </li>
+
+            <?php if (isset($_SESSION['isAdmin']) && $_SESSION['isAdmin'] == 1): ?>
+                <li class="mt-3">
+                    <div class="px-3 mb-2">
+                        <small class="text-white-50">ADMINISTRACIÓN</small>
+                    </div>
+                </li>
+                <li>
+                    <a href="usuarios.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'usuarios.php' ? 'active' : ''; ?>">
+                        <i class="bi bi-person-gear"></i>
+                        <span>Usuarios</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="configuracion.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'configuracion.php' ? 'active' : ''; ?>">
+                        <i class="bi bi-gear"></i>
+                        <span>Configuración</span>
+                    </a>
+                </li>
+            <?php endif; ?>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <div class="top-navbar">
+            <div>
+                <h5 class="mb-0"><?php echo $pageTitle ?? 'Dashboard'; ?></h5>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <!-- Toggle Modo Oscuro -->
+                <div class="theme-toggle" id="themeToggle" title="Cambiar tema">
+                    <i class="bi bi-sun-fill"></i>
+                    <div class="toggle-switch-mini"></div>
+                    <i class="bi bi-moon-fill"></i>
+                </div>
+
+                <div class="dropdown">
+                    <button class="btn btn-link text-decoration-none dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i>
+                        <span><?php echo $_SESSION['userName'] ?? 'Usuario'; ?></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="perfil.php"><i class="bi bi-person"></i> Mi Perfil</a></li>
+                        <li><a class="dropdown-item" href="configurar_2fa.php"><i class="bi bi-shield-lock"></i> Seguridad 2FA</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item text-danger" href="../controller/users.php?action=logout"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+        
+        <script>
+            // Toggle Modo Oscuro - Cargar preferencia guardada
+            (function() {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            })();
+        </script>

@@ -1,0 +1,14 @@
+{
+    "DB": [
+        {
+            "host": "localhost",
+            "user": "root",
+            "password": "",
+            "dbname": "newdb"
+        }
+    ],
+    "RECAPTCHA": {
+        "site_key": "6LeMXlIsAAAAABprNmItFRU4671kb5f8BKHpYA8w",
+        "secret_key": "6LeMXlIsAAAAAJwwWdrRscTPnqbzbUZ64WzXg6Wi"
+    }
+}
