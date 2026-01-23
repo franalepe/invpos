@@ -33,7 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $internetEnabled = isset($_POST['bcv_internet_enabled']);
         $manualRate = floatval($_POST['bcv_manual_rate'] ?? 0);
         $showTicker = isset($_POST['bcv_show_ticker']);
+        $useBackup = isset($_POST['bcv_use_backup']);
         BCVRate::saveManualRate($manualRate, $internetEnabled, $showTicker);
+        BCVRate::setBackupApiEnabled($useBackup);
         flash('config', 'Configuración de tasa BCV guardada correctamente', 'alert alert-success');
     }
     
@@ -136,9 +138,12 @@ include __DIR__ . '/templates/header.php';
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div>
                                 <i class="bi bi-<?php echo $bcvCurrentRate['success'] ? 'check-circle' : 'exclamation-triangle'; ?>"></i>
-                                <strong>Tasa actual:</strong>
+                                <strong>Tasas actuales:</strong><br>
                                 <?php if ($bcvCurrentRate['success']): ?>
-                                    1 USD = <?php echo number_format($bcvCurrentRate['rate'], 2, ',', '.'); ?> Bs
+                                    <i class="bi bi-currency-dollar"></i> 1 USD = <?php echo number_format($bcvCurrentRate['rate'], 2, ',', '.'); ?> Bs
+                                    <?php if (isset($bcvCurrentRate['euro']) && $bcvCurrentRate['euro'] > 0): ?>
+                                    <br><i class="bi bi-currency-euro"></i> 1 EUR = <?php echo number_format($bcvCurrentRate['euro'], 2, ',', '.'); ?> Bs
+                                    <?php endif; ?>
                                 <?php else: ?>
                                     No disponible
                                 <?php endif; ?>
@@ -188,37 +193,109 @@ include __DIR__ . '/templates/header.php';
                         <br><small class="text-muted">Muestra la tasa del dólar en la parte superior de todas las páginas</small>
                     </div>
 
-                    <!-- Uso de API -->
-                    <?php $apiUsage = BCVRate::getApiUsage(); ?>
-                    <div class="alert alert-info mb-3">
+                    <!-- API Principal - Recomendada -->
+                    <div class="alert alert-success alert-permanent mb-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <strong><i class="bi bi-cloud-arrow-down"></i> Uso de API (bcvapi.tech)</strong><br>
-                                <small class="text-muted">Consultas: <?php echo $apiUsage['usadas']; ?>/<?php echo $apiUsage['limite']; ?> (mes <?php echo $apiUsage['mes']; ?>)</small>
+                                <strong><i class="bi bi-star-fill"></i> API Principal (Recomendada)</strong><br>
+                                <small>dolarvzla.com - 60 solicitudes/min, sin límite mensual</small>
                             </div>
-                            <div>
-                                <span class="badge bg-primary fs-6"><?php echo $apiUsage['restantes']; ?> restantes</span>
+                            <span class="badge bg-success">Activa</span>
+                        </div>
+                        <?php if ($bcvCurrentRate['euro'] > 0): ?>
+                        <div class="mt-2 pt-2 border-top">
+                            <small class="text-muted">Tasa EUR: <strong>1 EUR = <?php echo number_format($bcvCurrentRate['euro'], 2, ',', '.'); ?> Bs</strong></small>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- API Backup - Opcional -->
+                    <div class="card mb-3">
+                        <div class="card-body py-2">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="bcv_use_backup" 
+                                       name="bcv_use_backup" <?php echo $bcvSettings['use_backup_api'] ? 'checked' : ''; ?>>
+                                <label class="form-check-label" for="bcv_use_backup">
+                                    <strong>Usar API de respaldo (bcvapi.tech)</strong>
+                                </label>
+                            </div>
+                            <small class="text-muted">Si la API principal falla, usar bcvapi.tech como respaldo.</small>
+                            <?php $apiUsage = BCVRate::getApiUsage(); ?>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    Consultas backup: <?php echo $apiUsage['usadas']; ?>/<?php echo $apiUsage['limite']; ?> 
+                                    (<?php echo $apiUsage['restantes']; ?> restantes - mes <?php echo $apiUsage['mes']; ?>)
+                                </small>
                             </div>
                         </div>
                     </div>
 
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-gradient">
-                            <i class="bi bi-save"></i> Guardar Tasa BCV
+                            <i class="bi bi-save"></i> Guardar Configuración
                         </button>
                         <button type="button" class="btn btn-outline-warning" onclick="forzarActualizacion()">
-                            <i class="bi bi-arrow-clockwise"></i> Forzar Actualización
+                            <i class="bi bi-arrow-clockwise"></i> Actualizar Tasa
                         </button>
                     </div>
 
                     <script>
                     function forzarActualizacion() {
-                        if (confirm('Esto consumirá 1 consulta de la API (tienes <?php echo $apiUsage['restantes']; ?> restantes). ¿Continuar?')) {
+                        if (confirm('¿Actualizar la tasa desde la API?')) {
                             window.location.href = '../controller/bcv.php?action=refresh';
                         }
                     }
                     </script>
                 </form>
+
+                <!-- Historial de Tasas -->
+                <hr class="my-4">
+                <h6><i class="bi bi-graph-up"></i> Registro Histórico de Tasas</h6>
+                <small class="text-muted d-block mb-3">Últimos 30 días de tasas oficiales BCV</small>
+                
+                <div id="historialTasas" class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-sm table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>USD</th>
+                                <th>EUR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historialBody">
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">
+                                    <i class="bi bi-hourglass-split"></i> Cargando historial...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <script>
+                $(document).ready(function() {
+                    $.get('../controller/bcv.php?action=historial', function(response) {
+                        if (response.success && response.historial.length > 0) {
+                            let html = '';
+                            response.historial.forEach(function(item) {
+                                let fecha = new Date(item.date).toLocaleDateString('es-VE');
+                                let usd = parseFloat(item.usd).toLocaleString('es-VE', {minimumFractionDigits: 2});
+                                let eur = parseFloat(item.eur).toLocaleString('es-VE', {minimumFractionDigits: 2});
+                                html += `<tr>
+                                    <td>${fecha}</td>
+                                    <td>Bs. ${usd}</td>
+                                    <td>Bs. ${eur}</td>
+                                </tr>`;
+                            });
+                            $('#historialBody').html(html);
+                        } else {
+                            $('#historialBody').html('<tr><td colspan="3" class="text-center text-muted">Sin datos de historial</td></tr>');
+                        }
+                    }).fail(function() {
+                        $('#historialBody').html('<tr><td colspan="3" class="text-center text-danger">Error al cargar historial</td></tr>');
+                    });
+                });
+                </script>
             </div>
         </div>
     </div>

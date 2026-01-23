@@ -414,12 +414,12 @@ $showBcvTicker = BCVRate::showTicker();
 
 <body class="<?php echo $showBcvTicker ? 'with-ticker' : ''; ?>">
     <?php if ($showBcvTicker): ?>
-    <!-- Ticker BCV -->
+    <!-- Ticker BCV con auto-refresh -->
     <div class="bcv-ticker">
-        <div class="bcv-ticker-content">
+        <div class="bcv-ticker-content" id="bcvTickerContent">
             <?php if ($bcvData['success']): ?>
-                <span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong> | Actualizado: <?php echo $bcvData['fecha']; ?></span>
-                <span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong> | Actualizado: <?php echo $bcvData['fecha']; ?></span>
+                <span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong><?php if (isset($bcvData['euro']) && $bcvData['euro'] > 0): ?> | <i class="bi bi-currency-euro"></i> <strong>1 EUR = <?php echo number_format($bcvData['euro'], 2, ',', '.'); ?> Bs</strong><?php endif; ?> | Actualizado: <?php echo $bcvData['fecha']; ?></span>
+                <span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong><?php if (isset($bcvData['euro']) && $bcvData['euro'] > 0): ?> | <i class="bi bi-currency-euro"></i> <strong>1 EUR = <?php echo number_format($bcvData['euro'], 2, ',', '.'); ?> Bs</strong><?php endif; ?> | Actualizado: <?php echo $bcvData['fecha']; ?></span>
             <?php elseif ($bcvData['source'] === 'manual' && $bcvData['rate'] == 0): ?>
                 <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: Configure la tasa manual en Configuración</span>
                 <span><i class="bi bi-exclamation-triangle"></i> Tasa BCV: Configure la tasa manual en Configuración</span>
@@ -429,13 +429,35 @@ $showBcvTicker = BCVRate::showTicker();
             <?php endif; ?>
         </div>
     </div>
+    <script>
+    // Auto-refresh ticker cada 5 segundos
+    setInterval(function() {
+        $.get('../controller/bcv.php?action=getRate', function(data) {
+            if (data.success) {
+                let usd = parseFloat(data.rate).toLocaleString('es-VE', {minimumFractionDigits: 2});
+                let html = '<span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = ' + usd + ' Bs</strong>';
+                if (data.euro && data.euro > 0) {
+                    let eur = parseFloat(data.euro).toLocaleString('es-VE', {minimumFractionDigits: 2});
+                    html += ' | <i class="bi bi-currency-euro"></i> <strong>1 EUR = ' + eur + ' Bs</strong>';
+                }
+                html += ' | Actualizado: ' + data.fecha + '</span>';
+                // Duplicar para el scroll
+                $('#bcvTickerContent').html(html + html);
+            }
+        });
+    }, 5000);
+    </script>
     <?php endif; ?>
 
     <!-- Sidebar -->
     <div class="sidebar">
         <div class="sidebar-brand">
             <h4><i class="bi bi-car-front"></i> INVPOS</h4>
-            <small>Inventario y Registro</small>
+            <?php 
+            $moduloActual = isset($_SESSION['modulo']) ? $_SESSION['modulo'] : 'ventas';
+            $moduloNombre = $moduloActual === 'inventario' ? 'Inventario' : 'Ventas';
+            ?>
+            <small><?php echo $moduloNombre; ?></small>
         </div>
 
         <ul class="sidebar-menu">
@@ -446,6 +468,8 @@ $showBcvTicker = BCVRate::showTicker();
                 </a>
             </li>
 
+            <?php if ($moduloActual === 'inventario'): ?>
+            <!-- MENÚ INVENTARIO -->
             <li class="mt-3">
                 <div class="px-3 mb-2">
                     <small class="text-white-50">INVENTARIO</small>
@@ -470,6 +494,22 @@ $showBcvTicker = BCVRate::showTicker();
                 </a>
             </li>
 
+            <?php if (isset($_SESSION['isAdmin']) && $_SESSION['isAdmin'] == 1): ?>
+            <li class="mt-3">
+                <div class="px-3 mb-2">
+                    <small class="text-white-50">ADMINISTRACIÓN</small>
+                </div>
+            </li>
+            <li>
+                <a href="usuarios.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'usuarios.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-person-gear"></i>
+                    <span>Usuarios</span>
+                </a>
+            </li>
+            <?php endif; ?>
+
+            <?php else: ?>
+            <!-- MENÚ VENTAS -->
             <li class="mt-3">
                 <div class="px-3 mb-2">
                     <small class="text-white-50">VENTAS</small>
@@ -495,23 +535,24 @@ $showBcvTicker = BCVRate::showTicker();
             </li>
 
             <?php if (isset($_SESSION['isAdmin']) && $_SESSION['isAdmin'] == 1): ?>
-                <li class="mt-3">
-                    <div class="px-3 mb-2">
-                        <small class="text-white-50">ADMINISTRACIÓN</small>
-                    </div>
-                </li>
-                <li>
-                    <a href="usuarios.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'usuarios.php' ? 'active' : ''; ?>">
-                        <i class="bi bi-person-gear"></i>
-                        <span>Usuarios</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="configuracion.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'configuracion.php' ? 'active' : ''; ?>">
-                        <i class="bi bi-gear"></i>
-                        <span>Configuración</span>
-                    </a>
-                </li>
+            <li class="mt-3">
+                <div class="px-3 mb-2">
+                    <small class="text-white-50">ADMINISTRACIÓN</small>
+                </div>
+            </li>
+            <li>
+                <a href="usuarios.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'usuarios.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-person-gear"></i>
+                    <span>Usuarios</span>
+                </a>
+            </li>
+            <li>
+                <a href="configuracion.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'configuracion.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-gear"></i>
+                    <span>Configuración</span>
+                </a>
+            </li>
+            <?php endif; ?>
             <?php endif; ?>
         </ul>
     </div>

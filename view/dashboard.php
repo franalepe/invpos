@@ -64,18 +64,31 @@ include __DIR__ . '/templates/header.php';
             <div class="card-body">
                 <h5 class="card-title mb-3"><i class="bi bi-lightning-fill"></i> Acciones Rápidas</h5>
                 <div class="d-flex gap-2 flex-wrap">
+                    <?php $moduloActual = isset($_SESSION['modulo']) ? $_SESSION['modulo'] : 'ventas'; ?>
+                    
+                    <?php if ($moduloActual === 'inventario'): ?>
+                    <!-- Acciones para Inventario -->
+                    <a href="productos.php" class="btn btn-gradient">
+                        <i class="bi bi-box-seam"></i> Gestionar Productos
+                    </a>
+                    <a href="categorias.php" class="btn btn-outline-primary">
+                        <i class="bi bi-tags"></i> Categorías
+                    </a>
+                    <a href="marcas.php" class="btn btn-outline-success">
+                        <i class="bi bi-award"></i> Marcas
+                    </a>
+                    <?php else: ?>
+                    <!-- Acciones para Ventas -->
                     <a href="nueva_venta.php" class="btn btn-gradient">
                         <i class="bi bi-cart-plus"></i> Nueva Venta
                     </a>
-                    <a href="productos.php" class="btn btn-outline-primary">
-                        <i class="bi bi-plus-circle"></i> Agregar Producto
+                    <a href="facturas.php" class="btn btn-outline-primary">
+                        <i class="bi bi-receipt"></i> Ver Notas de Venta
                     </a>
                     <a href="clientes.php" class="btn btn-outline-success">
-                        <i class="bi bi-person-plus"></i> Nuevo Cliente
+                        <i class="bi bi-person-plus"></i> Gestionar Clientes
                     </a>
-                    <a href="facturas.php" class="btn btn-outline-info">
-                        <i class="bi bi-receipt"></i> Ver Facturas
-                    </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

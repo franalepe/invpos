@@ -105,6 +105,10 @@ class UserController
             $_SESSION['userName'] = $user->userName;
             $_SESSION['userUid'] = $user->userUid;
             $_SESSION['isAdmin'] = $user->IS_ADMIN;
+            
+            // Guardar módulo seleccionado (inventario o ventas)
+            $modulo = isset($_POST['modulo']) && $_POST['modulo'] === 'inventario' ? 'inventario' : 'ventas';
+            $_SESSION['modulo'] = $modulo;
 
             $this->userModel->updateLastLogin($user->userId);
             AuditLog::loginSuccess($user->userId, $user->userName);

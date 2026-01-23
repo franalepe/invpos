@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../helpers/session_helper.php';
 require_once __DIR__ . '/../model/User.php';
+require_once __DIR__ . '/../helpers/bcv_rate.php';
 
 // Si ya está logueado, redirigir al dashboard
 if (isLoggedIn()) {
@@ -18,6 +19,10 @@ if (isset($_GET['cancel2fa'])) {
 }
 
 $userModel = new User();
+
+// Obtener tasa BCV para mostrar en login
+$bcvData = BCVRate::getRate();
+$showBcvTicker = BCVRate::showTicker();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -323,9 +328,20 @@ $userModel = new User();
             .toggle-panel h1 { font-size: 26px; }
             .logo-text { font-size: 22px; }
         }
-    </style>
 </head>
 <body>
+    <?php if ($showBcvTicker && $bcvData['success']): ?>
+    <!-- Ticker BCV en Login -->
+    <div style="position: fixed; top: 0; left: 0; right: 0; background: linear-gradient(90deg, #CC7000, #FF8C00); color: white; padding: 8px 20px; font-size: 13px; text-align: center; z-index: 2000; font-weight: 500;">
+        <i class='bx bx-dollar-circle'></i> BCV: <strong>1 USD = <?php echo number_format($bcvData['rate'], 2, ',', '.'); ?> Bs</strong>
+        <?php if (isset($bcvData['euro']) && $bcvData['euro'] > 0): ?>
+        &nbsp;|&nbsp; <i class='bx bx-euro'></i> <strong>1 EUR = <?php echo number_format($bcvData['euro'], 2, ',', '.'); ?> Bs</strong>
+        <?php endif; ?>
+        &nbsp;|&nbsp; <small style="opacity: 0.9;"><?php echo $bcvData['fecha']; ?></small>
+    </div>
+    <style>body { padding-top: 40px; }</style>
+    <?php endif; ?>
+
     <div class="theme-toggle" id="themeToggle">
         <i class='bx bx-sun'></i>
         <div class="toggle-switch"></div>
@@ -340,6 +356,23 @@ $userModel = new User();
                     <span class="logo-text">INVPOS</span>
                 </div>
                 <h1>Iniciar Sesión</h1>
+                
+                <!-- Selector de Módulo -->
+                <div class="module-selector" style="display: flex; gap: 15px; margin: 20px 0; justify-content: center;">
+                    <div class="module-option" id="modInventario" onclick="selectModule('inventario')" 
+                         style="flex: 1; padding: 15px 10px; border-radius: 12px; cursor: pointer; text-align: center; 
+                                border: 2px solid #ddd; background: var(--input-bg); transition: all 0.3s;">
+                        <i class='bx bx-cabinet' style="font-size: 32px; display: block; margin-bottom: 5px;"></i>
+                        <span style="font-size: 12px; font-weight: 600;">Inventario</span>
+                    </div>
+                    <div class="module-option" id="modVentas" onclick="selectModule('ventas')" 
+                         style="flex: 1; padding: 15px 10px; border-radius: 12px; cursor: pointer; text-align: center;
+                                border: 2px solid #ddd; background: var(--input-bg); transition: all 0.3s;">
+                        <i class='bx bx-cart' style="font-size: 32px; display: block; margin-bottom: 5px;"></i>
+                        <span style="font-size: 12px; font-weight: 600;">Ventas</span>
+                    </div>
+                </div>
+                <input type="hidden" name="modulo" id="moduloInput" value="ventas">
                 
                 <?php flash('login'); ?>
                 
@@ -429,7 +462,35 @@ $userModel = new User();
                 document.querySelector('.container').style.opacity = '1';
                 document.querySelector('.container').style.transform = 'scale(1)';
             }, 100);
+            
+            // Inicializar selector de módulo (Ventas por defecto)
+            selectModule('ventas');
         });
+
+        // Función para seleccionar módulo
+        function selectModule(modulo) {
+            document.getElementById('moduloInput').value = modulo;
+            
+            // Resetear estilos
+            document.getElementById('modInventario').style.border = '2px solid #ddd';
+            document.getElementById('modInventario').style.background = 'var(--input-bg)';
+            document.getElementById('modInventario').querySelector('i').style.color = 'var(--text-muted)';
+            
+            document.getElementById('modVentas').style.border = '2px solid #ddd';
+            document.getElementById('modVentas').style.background = 'var(--input-bg)';
+            document.getElementById('modVentas').querySelector('i').style.color = 'var(--text-muted)';
+            
+            // Marcar seleccionado
+            if (modulo === 'inventario') {
+                document.getElementById('modInventario').style.border = '2px solid #FF8C00';
+                document.getElementById('modInventario').style.background = 'rgba(255, 140, 0, 0.1)';
+                document.getElementById('modInventario').querySelector('i').style.color = '#FF8C00';
+            } else {
+                document.getElementById('modVentas').style.border = '2px solid #FF8C00';
+                document.getElementById('modVentas').style.background = 'rgba(255, 140, 0, 0.1)';
+                document.getElementById('modVentas').querySelector('i').style.color = '#FF8C00';
+            }
+        }
     </script>
 </body>
 </html>

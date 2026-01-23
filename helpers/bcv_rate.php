@@ -1,24 +1,29 @@
 <?php
 /**
  * INVPOS - Helper para Tasa BCV (Banco Central de Venezuela)
- * API: bcvapi.tech (50 consultas gratis/mes)
- * Estrategia: Caché de 14 horas = ~48 consultas/mes (dentro del límite)
+ * 
+ * API Principal: dolarvzla.com (Recomendada - 60 req/min, sin API key)
+ * API Secundaria: bcvapi.tech (Opcional - 50 consultas/mes con API key)
  */
 
 require_once __DIR__ . '/../lib/db.php';
 
 class BCVRate
 {
-    // Caché de 14 horas (50400 segundos) para ~48 consultas/mes
-    private static $cacheTime = 50400; // 14 horas
+    // Caché de 30 segundos para actualización casi en tiempo real (60 req/min disponibles)
+    private static $cacheTime = 30;
     
-    // API Key de bcvapi.tech
-    private static $apiKey = 'b0e3f07a-1b5b-4139-b710-a58c2d3bc5c4';
-    private static $apiUrl = 'https://bcvapi.tech/api/v1/dolar';
+    // API Principal (Recomendada) - Sin límites estrictos
+    private static $apiPrimaria = 'https://api.dolarvzla.com/public/exchange-rate';
+    private static $apiHistorial = 'https://api.dolarvzla.com/public/exchange-rate/list';
+    
+    // API Secundaria (Backup) - 50 consultas/mes
+    private static $apiSecundaria = 'https://bcvapi.tech/api/v1/dolar';
+    private static $apiKeySecundaria = 'b0e3f07a-1b5b-4139-b710-a58c2d3bc5c4';
 
     /**
      * Obtiene la tasa del BCV (desde API, cache o configuración manual)
-     * @return array ['rate' => float, 'source' => string, 'success' => bool, 'fecha' => string]
+     * @return array ['rate' => float, 'source' => string, 'success' => bool, 'fecha' => string, 'euro' => float]
      */
     public static function getRate()
     {
@@ -32,6 +37,7 @@ class BCVRate
             $manualRate = self::getConfig($db, 'bcv_manual_rate', '0');
             return [
                 'rate' => floatval($manualRate),
+                'euro' => 0,
                 'source' => 'manual',
                 'success' => $manualRate > 0,
                 'message' => $manualRate > 0 ? 'Tasa personalizada' : 'Sin configurar',
@@ -42,11 +48,13 @@ class BCVRate
         // Intentar obtener del cache
         $cached = self::getFromCache($db);
         $fechaCache = self::getConfig($db, 'bcv_cache_fecha', '');
+        $euroCache = floatval(self::getConfig($db, 'bcv_cache_euro', '0'));
         
-        // Si hay cache válido con fecha, usarlo
+        // Si hay cache válido, usarlo
         if ($cached !== null && !empty($fechaCache)) {
             return [
                 'rate' => $cached,
+                'euro' => $euroCache,
                 'source' => 'cache',
                 'success' => true,
                 'message' => 'BCV',
@@ -54,45 +62,53 @@ class BCVRate
             ];
         }
 
-        // Verificar contador de consultas del mes
-        $consultasRestantes = self::getConsultasRestantes($db);
-        
-        if ($consultasRestantes <= 0) {
-            // Sin consultas disponibles, usar última tasa conocida
-            $lastRate = self::getConfig($db, 'bcv_last_rate', '0');
-            $lastFecha = self::getConfig($db, 'bcv_last_fecha', '');
-            if ($lastRate > 0) {
-                return [
-                    'rate' => floatval($lastRate),
-                    'source' => 'last_known',
-                    'success' => true,
-                    'message' => 'Límite API alcanzado',
-                    'fecha' => $lastFecha ?: 'Sin fecha'
-                ];
-            }
-        }
-
-        // Obtener de la API
-        $apiData = self::fetchFromAPI($db);
+        // Intentar API Principal (dolarvzla.com) - Recomendada
+        $apiData = self::fetchFromPrimaryAPI();
         
         if ($apiData !== null) {
-            // Guardar en cache
-            self::saveToCache($db, $apiData['rate'], $apiData['fecha']);
+            self::saveToCache($db, $apiData['rate'], $apiData['fecha'], $apiData['euro']);
             return [
                 'rate' => $apiData['rate'],
-                'source' => 'api',
+                'euro' => $apiData['euro'],
+                'source' => 'api_primaria',
                 'success' => true,
-                'message' => 'BCV (bcvapi.tech)',
+                'message' => 'BCV (dolarvzla.com)',
                 'fecha' => $apiData['fecha']
             ];
         }
 
-        // Si la API falla, intentar usar el último valor cacheado aunque esté expirado
+        // Si la API primaria falla, intentar API secundaria (bcvapi.tech)
+        $useBackup = self::getConfig($db, 'bcv_use_backup_api', '0') === '1';
+        
+        if ($useBackup) {
+            $consultasRestantes = self::getConsultasRestantes($db);
+            
+            if ($consultasRestantes > 0) {
+                $apiData = self::fetchFromSecondaryAPI($db);
+                
+                if ($apiData !== null) {
+                    self::saveToCache($db, $apiData['rate'], $apiData['fecha'], 0);
+                    return [
+                        'rate' => $apiData['rate'],
+                        'euro' => 0,
+                        'source' => 'api_secundaria',
+                        'success' => true,
+                        'message' => 'BCV (bcvapi.tech)',
+                        'fecha' => $apiData['fecha']
+                    ];
+                }
+            }
+        }
+
+        // Si todo falla, usar último valor conocido
         $lastRate = self::getConfig($db, 'bcv_last_rate', '0');
         $lastFecha = self::getConfig($db, 'bcv_last_fecha', '');
+        $lastEuro = floatval(self::getConfig($db, 'bcv_last_euro', '0'));
+        
         if ($lastRate > 0) {
             return [
                 'rate' => floatval($lastRate),
+                'euro' => $lastEuro,
                 'source' => 'last_known',
                 'success' => true,
                 'message' => 'Última tasa',
@@ -103,6 +119,7 @@ class BCVRate
         // Todo falló
         return [
             'rate' => 0,
+            'euro' => 0,
             'source' => 'error',
             'success' => false,
             'message' => '???',
@@ -111,19 +128,52 @@ class BCVRate
     }
 
     /**
-     * Obtiene la tasa desde bcvapi.tech
-     * @return array|null ['rate' => float, 'fecha' => string]
+     * Obtiene la tasa desde API Principal (dolarvzla.com) - Recomendada
      */
-    private static function fetchFromAPI($db)
+    private static function fetchFromPrimaryAPI()
     {
-        $ch = curl_init(self::$apiUrl);
+        $ch = curl_init(self::$apiPrimaria);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 15);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Authorization: ' . self::$apiKey,
-            'Content-Type: application/json',
-            'Accept: application/json'
+            'Accept: application/json',
+            'User-Agent: INVPOS/1.0'
+        ]);
+        
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        
+        if ($httpCode === 200 && $response) {
+            $data = json_decode($response, true);
+            
+            if (isset($data['usd'])) {
+                $fechaFormateada = isset($data['date']) ? self::formatearFecha($data['date']) : 'Hoy';
+                
+                return [
+                    'rate' => floatval($data['usd']),
+                    'euro' => isset($data['eur']) ? floatval($data['eur']) : 0,
+                    'fecha' => $fechaFormateada
+                ];
+            }
+        }
+        
+        return null;
+    }
+
+    /**
+     * Obtiene la tasa desde API Secundaria (bcvapi.tech) - Backup
+     */
+    private static function fetchFromSecondaryAPI($db)
+    {
+        $ch = curl_init(self::$apiSecundaria);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Authorization: ' . self::$apiKeySecundaria,
+            'Content-Type: application/json'
         ]);
         
         $response = curl_exec($ch);
@@ -134,14 +184,8 @@ class BCVRate
             $data = json_decode($response, true);
             
             if (isset($data['tasa'])) {
-                // Incrementar contador de consultas
                 self::incrementarConsultas($db);
-                
-                // Formatear fecha de actualización
-                $fechaFormateada = 'Hoy';
-                if (isset($data['fecha'])) {
-                    $fechaFormateada = self::formatearFechaAPI($data['fecha']);
-                }
+                $fechaFormateada = isset($data['fecha']) ? self::formatearFecha($data['fecha']) : 'Hoy';
                 
                 return [
                     'rate' => floatval($data['tasa']),
@@ -150,36 +194,86 @@ class BCVRate
             }
         }
         
-        // Manejar errores específicos de la API
-        if ($httpCode === 401) {
-            error_log('BCVRate API: Token inválido');
-        } elseif ($httpCode === 429) {
-            error_log('BCVRate API: Límite de consultas excedido');
-            // Marcar que se excedió el límite
-            self::setConfig($db, 'bcv_api_limit_reached', '1');
-        } elseif ($httpCode === 500) {
-            error_log('BCVRate API: Error del servidor');
-        }
-        
         return null;
     }
 
     /**
-     * Formatea la fecha de la API a formato legible
-     * Ejemplo: "2024-01-15" -> "15 Ene, 2024"
+     * Obtiene historial de tasas (últimos 30 días por defecto)
      */
-    private static function formatearFechaAPI($fechaStr)
+    public static function getHistorial($from = null, $to = null)
+    {
+        if (!$from) {
+            $from = date('Y-m-d', strtotime('-30 days'));
+        }
+        if (!$to) {
+            $to = date('Y-m-d');
+        }
+        
+        $url = self::$apiHistorial . "?from={$from}&to={$to}";
+        
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Accept: application/json',
+            'User-Agent: INVPOS/1.0'
+        ]);
+        
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+        
+        if ($httpCode === 200 && $response) {
+            $data = json_decode($response, true);
+            
+            // Verificar si la respuesta es un array
+            if (is_array($data)) {
+                // Si tiene una clave 'data' o 'rates', usar esa
+                if (isset($data['data']) && is_array($data['data'])) {
+                    $historial = $data['data'];
+                } elseif (isset($data['rates']) && is_array($data['rates'])) {
+                    $historial = $data['rates'];
+                } else {
+                    // Asumir que la respuesta es directamente el array
+                    $historial = $data;
+                }
+                
+                return [
+                    'success' => true,
+                    'historial' => $historial
+                ];
+            }
+        }
+        
+        return [
+            'success' => false,
+            'historial' => [],
+            'message' => 'No se pudo obtener el historial',
+            'debug' => ['httpCode' => $httpCode, 'error' => $curlError]
+        ];
+    }
+
+    /**
+     * Formatea fecha a formato legible
+     */
+    private static function formatearFecha($fechaStr)
     {
         try {
             $fecha = new DateTime($fechaStr);
             $fecha->setTimezone(new DateTimeZone('America/Caracas'));
             
-            $meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-            $mes = $meses[intval($fecha->format('n')) - 1];
+            $dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            $meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            
+            $diaSemana = $dias[intval($fecha->format('w'))];
             $dia = $fecha->format('j');
+            $mes = $meses[intval($fecha->format('n')) - 1];
             $anio = $fecha->format('Y');
             
-            return "{$dia} {$mes}, {$anio}";
+            return "{$diaSemana}, {$dia} {$mes} {$anio}";
         } catch (Exception $e) {
             return $fechaStr;
         }
@@ -203,28 +297,28 @@ class BCVRate
     /**
      * Guarda la tasa en cache
      */
-    private static function saveToCache($db, $rate, $fecha)
+    private static function saveToCache($db, $rate, $fecha, $euro = 0)
     {
         self::setConfig($db, 'bcv_cache_time', time());
         self::setConfig($db, 'bcv_cache_rate', $rate);
         self::setConfig($db, 'bcv_cache_fecha', $fecha);
+        self::setConfig($db, 'bcv_cache_euro', $euro);
         self::setConfig($db, 'bcv_last_rate', $rate);
         self::setConfig($db, 'bcv_last_fecha', $fecha);
+        self::setConfig($db, 'bcv_last_euro', $euro);
     }
 
     /**
-     * Obtiene las consultas restantes del mes
+     * Obtiene las consultas restantes del mes (para API secundaria)
      */
     private static function getConsultasRestantes($db)
     {
         $mesActual = date('Y-m');
         $mesGuardado = self::getConfig($db, 'bcv_api_mes', '');
         
-        // Si cambió el mes, reiniciar contador
         if ($mesGuardado !== $mesActual) {
             self::setConfig($db, 'bcv_api_mes', $mesActual);
             self::setConfig($db, 'bcv_api_consultas', '0');
-            self::setConfig($db, 'bcv_api_limit_reached', '0');
             return 50;
         }
         
@@ -233,7 +327,7 @@ class BCVRate
     }
 
     /**
-     * Incrementa el contador de consultas
+     * Incrementa el contador de consultas (para API secundaria)
      */
     private static function incrementarConsultas($db)
     {
@@ -242,7 +336,7 @@ class BCVRate
     }
 
     /**
-     * Obtiene información de uso de la API
+     * Obtiene información de uso de la API secundaria
      */
     public static function getApiUsage()
     {
@@ -311,22 +405,19 @@ class BCVRate
     }
 
     /**
-     * Guarda configuración en la base de datos (INSERT OR UPDATE)
+     * Guarda configuración en la base de datos
      */
     private static function setConfig($db, $key, $value)
     {
-        // Primero verificar si existe
         $db->query('SELECT id FROM configuracion WHERE clave = :clave');
         $db->bind(':clave', $key);
         $exists = $db->single();
         
         if ($exists) {
-            // Actualizar
             $db->query('UPDATE configuracion SET valor = :valor, fecha_actualizacion = NOW() WHERE clave = :clave');
             $db->bind(':valor', $value);
             $db->bind(':clave', $key);
         } else {
-            // Insertar
             $db->query('INSERT INTO configuracion (clave, valor, descripcion) VALUES (:clave, :valor, :desc)');
             $db->bind(':clave', $key);
             $db->bind(':valor', $value);
@@ -357,7 +448,8 @@ class BCVRate
         return [
             'internet_enabled' => self::getConfig($db, 'bcv_internet_enabled', '1') === '1',
             'manual_rate' => floatval(self::getConfig($db, 'bcv_manual_rate', '0')),
-            'show_ticker' => self::getConfig($db, 'bcv_show_ticker', '1') === '1'
+            'show_ticker' => self::getConfig($db, 'bcv_show_ticker', '1') === '1',
+            'use_backup_api' => self::getConfig($db, 'bcv_use_backup_api', '0') === '1'
         ];
     }
 
@@ -371,16 +463,22 @@ class BCVRate
     }
 
     /**
-     * Fuerza una actualización desde la API (consume 1 consulta)
+     * Fuerza una actualización desde la API
      */
     public static function forceRefresh()
     {
         $db = new DB();
-        
-        // Limpiar cache para forzar consulta
         self::setConfig($db, 'bcv_cache_time', '0');
-        
-        // Obtener tasa fresca
         return self::getRate();
+    }
+
+    /**
+     * Habilitar/deshabilitar API de backup
+     */
+    public static function setBackupApiEnabled($enabled)
+    {
+        $db = new DB();
+        self::setConfig($db, 'bcv_use_backup_api', $enabled ? '1' : '0');
+        return true;
     }
 }
