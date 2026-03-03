@@ -7,8 +7,16 @@
             "dbname": "newdb"
         }
     ],
-    "RECAPTCHA": {
+    "RECAPTCHA": [
+        {
         "site_key": "6LeMXlIsAAAAABprNmItFRU4671kb5f8BKHpYA8w",
         "secret_key": "6LeMXlIsAAAAAJwwWdrRscTPnqbzbUZ64WzXg6Wi"
-    }
+        }
+    ],
+    "BCVAPI": [
+        {
+        "primary_api_key": "",
+        "secondary_api_key": ""
+        }
+    ]
 }

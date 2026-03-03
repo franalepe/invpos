@@ -1,10 +1,4 @@
 <?php
-/**
- * INVPOS - Helper para Tasa BCV (Banco Central de Venezuela)
- * 
- * API Principal: dolarvzla.com (Recomendada - 60 req/min, sin API key)
- * API Secundaria: bcvapi.tech (Opcional - 50 consultas/mes con API key)
- */
 
 require_once __DIR__ . '/../lib/db.php';
 
@@ -14,12 +8,11 @@ class BCVRate
     private static $cacheTime = 30;
     
     // API Principal (Recomendada) - Sin límites estrictos
-    private static $apiPrimaria = 'https://api.dolarvzla.com/public/exchange-rate';
-    private static $apiHistorial = 'https://api.dolarvzla.com/public/exchange-rate/list';
+    private static $apiPrimaria = 'https://api.dolarvzla.com/public/bcv/exchange-rate';
+    private static $apiHistorial = 'https://api.dolarvzla.com/public/bcv/exchange-rate/list';
     
     // API Secundaria (Backup) - 50 consultas/mes
     private static $apiSecundaria = 'https://bcvapi.tech/api/v1/dolar';
-    private static $apiKeySecundaria = 'b0e3f07a-1b5b-4139-b710-a58c2d3bc5c4';
 
     /**
      * Obtiene la tasa del BCV (desde API, cache o configuración manual)
@@ -138,7 +131,7 @@ class BCVRate
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Accept: application/json',
-            'User-Agent: INVPOS/1.0'
+            'x-dolarvzla-key: ' . BCVAPI_PRIMARY_API_KEY
         ]);
         
         $response = curl_exec($ch);
@@ -188,7 +181,7 @@ class BCVRate
         curl_setopt($ch, CURLOPT_TIMEOUT, 15);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Authorization: ' . self::$apiKeySecundaria,
+            'Authorization: ' . BCVAPI_SECONDARY_API_KEY,
             'Content-Type: application/json'
         ]);
         
@@ -234,7 +227,7 @@ class BCVRate
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Accept: application/json',
-            'User-Agent: INVPOS/1.0'
+            'x-dolarvzla-key: ' . BCVAPI_PRIMARY_API_KEY
         ]);
         
         $response = curl_exec($ch);
