@@ -1,8 +1,4 @@
 <?php
-/**
- * INVPOS - Sistema Integrado de Inventario y Registro de Compras
- * Página de Login con 2FA, bloqueo por intentos y modo oscuro
- */
 
 require_once __DIR__ . '/../helpers/session_helper.php';
 require_once __DIR__ . '/../model/User.php';
@@ -348,7 +344,9 @@ $showBcvTicker = BCVRate::showTicker();
         <div class="toggle-switch"></div>
         <i class='bx bx-moon'></i>
     </div>
-
+    
+    <?php flash('login'); ?>
+    
     <div class="container">
         <div class="form-box login">
             <form method="post" action="../controller/users.php?action=login">
@@ -374,8 +372,6 @@ $showBcvTicker = BCVRate::showTicker();
                     </div>
                 </div>
                 <input type="hidden" name="modulo" id="moduloInput" value="ventas">
-                
-                <?php flash('login'); ?>
                 
                 <div class="input-box">
                     <input type="text" name="username" placeholder="Usuario" required autofocus>

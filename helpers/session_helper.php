@@ -1,8 +1,4 @@
 <?php
-/**
- * INVPOS - Session Helper con Seguridad Avanzada
- * Incluye: Cookies seguras, CSRF tokens, Dispositivos confiables
- */
 
 // Configurar sesión segura ANTES de iniciarla
 if (!isset($_SESSION)) {
@@ -79,15 +75,49 @@ function requireCSRF()
 
 function flash($name = '', $message = '', $class = 'alert alert-primary')
 {
+    static $assetsIncluded = false;
+
     if (!empty($name)) {
         if (!empty($message) && empty($_SESSION[$name])) {
             $_SESSION[$name] = $message;
             $_SESSION[$name . '_class'] = $class;
         } elseif (empty($message) && !empty($_SESSION[$name])) {
+            // Include global CSS/JS on first toast render
+            if (!$assetsIncluded) {
+                $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
+                $projectRoot = $scriptDir;
+                // Navigate up from known subdirectories (view, controller, etc.)
+                $knownDirs = ['view', 'controller', 'helpers', 'model', 'lib'];
+                if (in_array(basename($projectRoot), $knownDirs)) {
+                    $projectRoot = dirname($projectRoot);
+                }
+                $assetsBase = rtrim($projectRoot, '/') . '/assets';
+                echo '<link rel="stylesheet" href="' . $assetsBase . '/css/flash-toast.css">';
+                echo '<script src="' . $assetsBase . '/js/flash-toast.js" defer></script>';
+                $assetsIncluded = true;
+            }
+
             $class = !empty($_SESSION[$name . '_class']) ? $_SESSION[$name . '_class'] : 'alert alert-primary';
-            echo '<div class="' . $class . ' alert-dismissible fade show" role="alert">
-                    ' . $_SESSION[$name] . '
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            
+            // Determine icon based on alert type
+            $icon = 'bi-info-circle-fill';
+            if (strpos($class, 'alert-success') !== false) {
+                $icon = 'bi-check-circle-fill';
+            } elseif (strpos($class, 'alert-danger') !== false) {
+                $icon = 'bi-exclamation-triangle-fill';
+            } elseif (strpos($class, 'alert-warning') !== false) {
+                $icon = 'bi-exclamation-circle-fill';
+            }
+            
+            $uniqueId = 'flash-' . $name . '-' . uniqid();
+            
+            echo '<div id="' . $uniqueId . '" class="flash-toast ' . $class . '" role="alert">
+                    <div class="flash-toast-body">
+                        <i class="bi ' . $icon . ' flash-toast-icon"></i>
+                        <span>' . $_SESSION[$name] . '</span>
+                        <button type="button" class="btn-close btn-close-sm" onclick="dismissFlashToast(\'' . $uniqueId . '\')" aria-label="Close"></button>
+                    </div>
+                    <div class="flash-toast-progress"><div class="flash-toast-progress-bar"></div></div>
                   </div>';
             unset($_SESSION[$name]);
             unset($_SESSION[$name . '_class']);

@@ -40,15 +40,6 @@
             });
         }
 
-        // Auto-hide alerts after 5 seconds (except permanent ones)
-        setTimeout(function() {
-            document.querySelectorAll('.alert:not(.alert-permanent):not(.alert-info)').forEach(function(alert) {
-                alert.style.transition = 'opacity 0.5s';
-                alert.style.opacity = '0';
-                setTimeout(() => alert.remove(), 500);
-            });
-        }, 5000);
-
         // ========== TIMEOUT DE SESIÓN ==========
         (function() {
             const INACTIVITY_TIMEOUT = 5 * 60 * 1000; // 5 minutos

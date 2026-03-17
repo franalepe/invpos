@@ -1,0 +1,179 @@
+/* ==============================================
+   INVPOS - Flash Toast Notification System
+   Global CSS - Included automatically by flash()
+   ============================================== */
+
+/* Flash Toast Overlay */
+.flash-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    min-width: 320px;
+    max-width: 480px;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+    animation: flashSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.flash-toast + .flash-toast {
+    margin-top: 0;
+}
+
+.flash-toast-body {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.flash-toast-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.flash-toast-body span {
+    flex: 1;
+    line-height: 1.4;
+}
+
+.flash-toast-body .btn-close {
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+}
+
+.flash-toast-body .btn-close:hover {
+    opacity: 1;
+}
+
+.flash-toast-progress {
+    height: 3px;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.flash-toast-progress-bar {
+    height: 100%;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.25);
+    animation: flashProgressShrink 5s linear forwards;
+    transform-origin: left;
+}
+
+/* ===== Alert Type Styles ===== */
+
+.flash-toast.alert-success {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #065f46;
+}
+.flash-toast.alert-success .flash-toast-progress-bar {
+    background: #059669;
+}
+
+.flash-toast.alert-danger {
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #991b1b;
+}
+.flash-toast.alert-danger .flash-toast-progress-bar {
+    background: #dc2626;
+}
+
+.flash-toast.alert-warning {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e;
+}
+.flash-toast.alert-warning .flash-toast-progress-bar {
+    background: #d97706;
+}
+
+.flash-toast.alert-primary {
+    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+    color: #e65100;
+}
+.flash-toast.alert-primary .flash-toast-progress-bar {
+    background: #FF8C00;
+}
+
+.flash-toast.alert-info {
+    background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+    color: #075985;
+}
+.flash-toast.alert-info .flash-toast-progress-bar {
+    background: #0284c7;
+}
+
+/* ===== Dark Mode ===== */
+
+[data-theme="dark"] .flash-toast.alert-success {
+    background: linear-gradient(135deg, #064e3b, #065f46);
+    color: #a7f3d0;
+}
+
+[data-theme="dark"] .flash-toast.alert-danger {
+    background: linear-gradient(135deg, #7f1d1d, #991b1b);
+    color: #fecaca;
+}
+
+[data-theme="dark"] .flash-toast.alert-warning {
+    background: linear-gradient(135deg, #78350f, #92400e);
+    color: #fde68a;
+}
+
+[data-theme="dark"] .flash-toast.alert-primary {
+    background: linear-gradient(135deg, #7c2d12, #9a3412);
+    color: #fed7aa;
+}
+
+[data-theme="dark"] .flash-toast.alert-info {
+    background: linear-gradient(135deg, #0c4a6e, #075985);
+    color: #bae6fd;
+}
+
+[data-theme="dark"] .flash-toast .flash-toast-progress {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .flash-toast .btn-close {
+    filter: invert(1);
+}
+
+/* ===== Animations ===== */
+
+@keyframes flashSlideIn {
+    from {
+        transform: translateX(100%) scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes flashSlideOut {
+    from {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%) scale(0.95);
+        opacity: 0;
+    }
+}
+
+@keyframes flashProgressShrink {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+.flash-toast.dismissing {
+    animation: flashSlideOut 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

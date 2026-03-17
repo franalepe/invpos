@@ -1,8 +1,5 @@
 <?php
-/**
- * INVPOS - Recuperación de Contraseña
- * Permite elegir entre palabra secreta o Google Authenticator
- */
+
 
 require_once __DIR__ . '/../helpers/session_helper.php';
 require_once __DIR__ . '/../model/User.php';
@@ -114,6 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['checkUser'])) {
         .method-card i { font-size: 30px; color: var(--primary); }
 
         .login-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; padding: 12px; background: var(--card-bg); color: var(--text-muted); font-size: 12px; box-shadow: 0 -2px 10px var(--shadow); }
+
     </style>
 </head>
 <body>
@@ -229,6 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['checkUser'])) {
                 document.getElementById('totpField').style.display = 'block';
             }
         }
+
     </script>
 </body>
 </html>
