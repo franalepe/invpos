@@ -40,8 +40,7 @@ class UserController
                 return;
             }
 
-            $secretKey = '6LeMXlIsAAAAAJwwWdrRscTPnqbzbUZ64WzXg6Wi';
-            $response = file_get_contents('https://www.google.com/recaptcha/api/siteverify?secret=' . $secretKey . '&response=' . $recaptchaResponse);
+            $response = file_get_contents('https://www.google.com/recaptcha/api/siteverify?secret=' . RECAPTCHA_SECRET_KEY . '&response=' . $recaptchaResponse);
             $responseData = json_decode($response);
             
             if (!$responseData->success) {

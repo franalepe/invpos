@@ -16,6 +16,8 @@ if (isset($configData['DB'][0])) {
     define('DB_USER', $configData['DB'][0]['user']);
     define('DB_PASSWORD', $configData['DB'][0]['password']);
     define('DB_NAME', $configData['DB'][0]['dbname']);
+    define('RECAPTCHA_SITE_KEY', $configData['RECAPTCHA'][0]['site_key']);
+    define('RECAPTCHA_SECRET_KEY', $configData['RECAPTCHA'][0]['secret_key']);
     define('BCVAPI_PRIMARY_API_KEY', $configData['BCVAPI'][0]['primary_api_key']);
     define('BCVAPI_SECONDARY_API_KEY', $configData['BCVAPI'][0]['secondary_api_key']);
 } else {

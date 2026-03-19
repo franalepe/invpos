@@ -6,7 +6,9 @@ $pageTitle = 'Dashboard';
 include __DIR__ . '/templates/header.php';
 ?>
 
-<!-- Page Header -->
+<?php // debug, ignorar por ahora
+//print_r(get_defined_constants()) ; 
+?>
 <div class="page-header">
     <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
     <p class="text-muted">Resumen general del sistema</p>

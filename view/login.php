@@ -385,7 +385,7 @@ $showBcvTicker = BCVRate::showTicker();
                     <a href="recuperar.php">¿Olvidaste tu contraseña?</a>
                 </div>
                 
-                <div class="g-recaptcha" data-sitekey="6LeMXlIsAAAAABprNmItFRU4671kb5f8BKHpYA8w" data-theme="light"></div>
+                <div class="g-recaptcha" data-sitekey="<?php echo RECAPTCHA_SITE_KEY; ?>" data-theme="light"></div>
                 
                 <button type="submit" class="btn-primary-custom">Iniciar Sesión</button>
             </form>
