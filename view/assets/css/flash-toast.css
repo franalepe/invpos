@@ -1,9 +1,3 @@
-/* ==============================================
-   INVPOS - Flash Toast Notification System
-   Global CSS - Included automatically by flash()
-   ============================================== */
-
-/* Flash Toast Overlay */
 .flash-toast {
     position: fixed;
     top: 20px;

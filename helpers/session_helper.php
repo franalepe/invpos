@@ -91,7 +91,7 @@ function flash($name = '', $message = '', $class = 'alert alert-primary')
                 if (in_array(basename($projectRoot), $knownDirs)) {
                     $projectRoot = dirname($projectRoot);
                 }
-                $assetsBase = rtrim($projectRoot, '/') . '/assets';
+                $assetsBase = rtrim($projectRoot, '/') . '/view/assets';
                 echo '<link rel="stylesheet" href="' . $assetsBase . '/css/flash-toast.css">';
                 echo '<script src="' . $assetsBase . '/js/flash-toast.js" defer></script>';
                 $assetsIncluded = true;
