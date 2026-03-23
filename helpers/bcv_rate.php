@@ -15,6 +15,74 @@ class BCVRate
     private static $apiSecundaria = 'https://bcvapi.tech/api/v1/dolar';
 
     /**
+     * Obtiene la tasa BCV desde la sesión PHP (sin llamar a la API ni a la BD)
+     * Ideal para header.php y páginas que cargan frecuentemente
+     * @return array Datos de la tasa BCV desde sesión, o fallback desde BD
+     */
+    public static function getRateFromSession()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (isset($_SESSION['bcv_data']) && !empty($_SESSION['bcv_data'])) {
+            return $_SESSION['bcv_data'];
+        }
+
+        // Si no hay datos en sesión, leer los últimos datos conocidos de la BD
+        $db = new DB();
+        $lastRate = self::getConfig($db, 'bcv_last_rate', '0');
+        $lastFecha = self::getConfig($db, 'bcv_last_fecha', '');
+        $lastEuro = floatval(self::getConfig($db, 'bcv_last_euro', '0'));
+
+        if ($lastRate > 0) {
+            $data = [
+                'rate' => floatval($lastRate),
+                'euro' => $lastEuro,
+                'source' => 'last_known',
+                'success' => true,
+                'message' => 'Última tasa',
+                'fecha' => $lastFecha ?: 'Fecha no disponible'
+            ];
+            $_SESSION['bcv_data'] = $data;
+            return $data;
+        }
+
+        return [
+            'rate' => 0,
+            'euro' => 0,
+            'source' => 'error',
+            'success' => false,
+            'message' => '???',
+            'fecha' => 'Sin conexión'
+        ];
+    }
+
+    /**
+     * Obtiene la tasa fresca desde la API y la guarda en sesión
+     * Usar solo en login.php y configuracion.php
+     * @return array Datos de la tasa BCV
+     */
+    public static function refreshAndStoreInSession()
+    {
+        $result = self::getRate();
+        self::storeInSession($result);
+        return $result;
+    }
+
+    /**
+     * Guarda datos de tasa BCV en la sesión PHP
+     * @param array $data Datos de tasa BCV
+     */
+    public static function storeInSession($data)
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        $_SESSION['bcv_data'] = $data;
+    }
+
+    /**
      * Obtiene la tasa del BCV (desde API, cache o configuración manual)
      * @return array ['rate' => float, 'source' => string, 'success' => bool, 'fecha' => string, 'euro' => float]
      */
@@ -138,33 +206,66 @@ class BCVRate
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         
-        if ($httpCode === 200 && $response) {
+        if ($response) {
             $data = json_decode($response, true);
             
-            // La API devuelve los datos dentro de 'current'
-            if (isset($data['current'])) {
-                $current = $data['current'];
-                $usd = isset($current['usd']) ? str_replace(',', '.', $current['usd']) : 0;
-                $eur = isset($current['eur']) ? str_replace(',', '.', $current['eur']) : 0;
-                $fechaFormateada = isset($current['date']) ? self::formatearFecha($current['date']) : 'Hoy';
-                
-                return [
-                    'rate' => floatval($usd),
-                    'euro' => floatval($eur),
-                    'fecha' => $fechaFormateada
-                ];
+            // Detectar API key inválida o vencida
+            if (isset($data['error'])) {
+                if (session_status() === PHP_SESSION_NONE) {
+                    session_start();
+                }
+                $_SESSION['bcv_api_key_error'] = true;
+
+                // Mensaje diferenciado según el rol del usuario
+                require_once __DIR__ . '/../helpers/session_helper.php';
+                if (isAdmin()) {
+                    flash('bcv_api_key', 
+                        '<i class="bi bi-key-fill"></i> <strong>API Key del BCV inválida o vencida.</strong> '
+                        . 'Vaya a <a href="configuracion.php" class="alert-link">Configuración</a> para resolver el problema, '
+                        . 'o genere una nueva key en <a href="https://www.dolarvzla.com" target="_blank" class="alert-link">dolarvzla.com</a> '
+                        . 'y actualícela en <code>config.json</code>.', 
+                        'alert alert-danger');
+                } else {
+                    flash('bcv_api_key', 
+                        '<i class="bi bi-key-fill"></i> <strong>No se pudo obtener la tasa del BCV.</strong> '
+                        . 'Contacte al administrador del sistema para resolver el problema.', 
+                        'alert alert-warning');
+                }
+                return null;
             }
-            // Fallback para estructura anterior (usd directo)
-            elseif (isset($data['usd'])) {
-                $usd = str_replace(',', '.', $data['usd']);
-                $eur = isset($data['eur']) ? str_replace(',', '.', $data['eur']) : 0;
-                $fechaFormateada = isset($data['date']) ? self::formatearFecha($data['date']) : 'Hoy';
-                
-                return [
-                    'rate' => floatval($usd),
-                    'euro' => floatval($eur),
-                    'fecha' => $fechaFormateada
-                ];
+
+            if ($httpCode === 200) {
+                // Limpiar error de API key si la respuesta es exitosa
+                if (session_status() === PHP_SESSION_NONE) {
+                    session_start();
+                }
+                unset($_SESSION['bcv_api_key_error']);
+
+                // La API devuelve los datos dentro de 'current'
+                if (isset($data['current'])) {
+                    $current = $data['current'];
+                    $usd = isset($current['usd']) ? str_replace(',', '.', $current['usd']) : 0;
+                    $eur = isset($current['eur']) ? str_replace(',', '.', $current['eur']) : 0;
+                    $fechaFormateada = isset($current['date']) ? self::formatearFecha($current['date']) : 'Hoy';
+                    
+                    return [
+                        'rate' => floatval($usd),
+                        'euro' => floatval($eur),
+                        'fecha' => $fechaFormateada
+                    ];
+                }
+                // Fallback para estructura anterior (usd directo)
+                elseif (isset($data['usd'])) {
+                    $usd = str_replace(',', '.', $data['usd']);
+                    $eur = isset($data['eur']) ? str_replace(',', '.', $data['eur']) : 0;
+                    $fechaFormateada = isset($data['date']) ? self::formatearFecha($data['date']) : 'Hoy';
+                    
+                    return [
+                        'rate' => floatval($usd),
+                        'euro' => floatval($eur),
+                        'fecha' => $fechaFormateada
+                    ];
+                }
             }
         }
         

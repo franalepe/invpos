@@ -13,7 +13,7 @@ $configModel = new Configuracion();
 $empresaConfig = $configModel->getEmpresaConfig();
 $stockMinimo = $configModel->getConfig('stock_minimo_alerta', 5);
 $bcvSettings = BCVRate::getSettings();
-$bcvCurrentRate = BCVRate::getRate();
+$bcvCurrentRate = BCVRate::refreshAndStoreInSession();
 
 // Procesar formulario
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $useBackup = isset($_POST['bcv_use_backup']);
         BCVRate::saveManualRate($manualRate, $internetEnabled, $showTicker);
         BCVRate::setBackupApiEnabled($useBackup);
+        BCVRate::refreshAndStoreInSession();
         flash('config', 'Configuración de tasa BCV guardada correctamente', 'alert alert-success');
     }
     
@@ -53,6 +54,7 @@ include __DIR__ . '/templates/header.php';
 </div>
 
 <?php flash('config'); ?>
+<?php flash('bcv_api_key'); ?>
 
 <div class="row">
     <!-- Columna Principal -->

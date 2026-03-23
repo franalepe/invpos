@@ -16,8 +16,8 @@ if (isset($_GET['cancel2fa'])) {
 
 $userModel = new User();
 
-// Obtener tasa BCV para mostrar en login
-$bcvData = BCVRate::getRate();
+// Obtener tasa BCV fresca y guardar en sesión
+$bcvData = BCVRate::refreshAndStoreInSession();
 $showBcvTicker = BCVRate::showTicker();
 ?>
 <!DOCTYPE html>

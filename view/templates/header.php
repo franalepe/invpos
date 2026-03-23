@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <?php
 require_once __DIR__ . '/../../helpers/bcv_rate.php';
-$bcvData = BCVRate::getRate();
+$bcvData = BCVRate::getRateFromSession();
 $showBcvTicker = BCVRate::showTicker();
 ?>
 <html lang="es">
@@ -429,24 +429,8 @@ $showBcvTicker = BCVRate::showTicker();
             <?php endif; ?>
         </div>
     </div>
-    <script>
-    // Auto-refresh ticker cada 5 segundos
-    setInterval(function() {
-        $.get('../controller/bcv.php?action=getRate', function(data) {
-            if (data.success) {
-                let usd = parseFloat(data.rate).toLocaleString('es-VE', {minimumFractionDigits: 2});
-                let html = '<span><i class="bi bi-currency-dollar"></i> BCV: <strong>1 USD = ' + usd + ' Bs</strong>';
-                if (data.euro && data.euro > 0) {
-                    let eur = parseFloat(data.euro).toLocaleString('es-VE', {minimumFractionDigits: 2});
-                    html += ' | <i class="bi bi-currency-euro"></i> <strong>1 EUR = ' + eur + ' Bs</strong>';
-                }
-                html += ' | Actualizado: ' + data.fecha + '</span>';
-                // Duplicar para el scroll
-                $('#bcvTickerContent').html(html + html);
-            }
-        });
-    }, 5000);
-    </script>
+    <?php flash('bcv_api_key'); ?>
+
     <?php endif; ?>
 
     <!-- Sidebar -->

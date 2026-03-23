@@ -14,7 +14,7 @@ include __DIR__ . '/templates/header.php';
     <p class="text-muted">Resumen general del sistema</p>
 </div>
 
-<?php flash('dashboard'); ?>
+<?php flash(); ?>
 
 <!-- Stats Cards -->
 <div class="row g-4 mb-4">

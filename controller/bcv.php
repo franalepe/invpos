@@ -9,6 +9,7 @@ if (isset($_GET['action'])) {
         case 'refresh':
             // Forzar actualización desde la API
             $result = BCVRate::forceRefresh();
+            BCVRate::storeInSession($result);
             
             if ($result['success']) {
                 $msg = 'Tasa BCV actualizada: ' . number_format($result['rate'], 2, ',', '.') . ' Bs/$';
@@ -26,7 +27,7 @@ if (isset($_GET['action'])) {
             
         case 'getRate':
             header('Content-Type: application/json');
-            echo json_encode(BCVRate::getRate());
+            echo json_encode(BCVRate::getRateFromSession());
             break;
             
         case 'getUsage':
