@@ -409,6 +409,155 @@ $showBcvTicker = BCVRate::showTicker();
         body.with-ticker .main-content {
             margin-top: 32px;
         }
+
+        /* ========== RESPONSIVE SIDEBAR ========== */
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .sidebar-overlay {
+                display: block;
+                pointer-events: none;
+            }
+
+            .sidebar-overlay.active {
+                pointer-events: auto;
+            }
+
+            .content-area {
+                padding: 15px;
+            }
+
+            .top-navbar {
+                padding: 10px 15px;
+            }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+        }
+
+        /* ========== HELP TOOLTIPS ========== */
+        .help-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-left: 5px;
+            position: relative;
+            vertical-align: middle;
+            transition: transform 0.2s, box-shadow 0.2s;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .help-icon:hover {
+            transform: scale(1.15);
+            box-shadow: 0 2px 8px rgba(255, 140, 0, 0.4);
+        }
+
+        .help-tooltip {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.4;
+            width: 240px;
+            box-shadow: 0 4px 15px var(--shadow);
+            z-index: 1050;
+            text-align: left;
+            white-space: normal;
+        }
+
+        .help-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: var(--primary);
+        }
+
+        .help-icon:hover .help-tooltip,
+        .help-icon.active .help-tooltip {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .help-tooltip {
+                width: 200px;
+                font-size: 12px;
+                left: auto;
+                right: -10px;
+                transform: none;
+            }
+            .help-tooltip::after {
+                left: auto;
+                right: 14px;
+                transform: none;
+            }
+        }
     </style>
 </head>
 
@@ -433,8 +582,11 @@ $showBcvTicker = BCVRate::showTicker();
 
     <?php endif; ?>
 
+    <!-- Overlay para cerrar sidebar en móvil -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <!-- Sidebar -->
-    <div class="sidebar">
+    <div class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <h4><i class="bi bi-car-front"></i> INVPOS</h4>
             <?php 
@@ -545,7 +697,10 @@ $showBcvTicker = BCVRate::showTicker();
     <div class="main-content">
         <!-- Top Navbar -->
         <div class="top-navbar">
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menú">
+                    <i class="bi bi-list"></i>
+                </button>
                 <h5 class="mb-0"><?php echo $pageTitle ?? 'Dashboard'; ?></h5>
             </div>
             <div class="d-flex align-items-center gap-3">
@@ -582,5 +737,33 @@ $showBcvTicker = BCVRate::showTicker();
                 if (localStorage.getItem('theme') === 'dark') {
                     document.documentElement.setAttribute('data-theme', 'dark');
                 }
+            })();
+
+            // Sidebar responsive toggle
+            (function() {
+                var toggle = document.getElementById('sidebarToggle');
+                var sidebar = document.getElementById('sidebar');
+                var overlay = document.getElementById('sidebarOverlay');
+                if (!toggle || !sidebar || !overlay) return;
+
+                toggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                    overlay.classList.toggle('active');
+                });
+
+                overlay.addEventListener('click', function() {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                });
+
+                // Cerrar sidebar al hacer click en un link (móvil)
+                sidebar.querySelectorAll('.sidebar-menu a').forEach(function(link) {
+                    link.addEventListener('click', function() {
+                        if (window.innerWidth <= 768) {
+                            sidebar.classList.remove('active');
+                            overlay.classList.remove('active');
+                        }
+                    });
+                });
             })();
         </script>

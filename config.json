@@ -9,13 +9,13 @@
     ],
     "RECAPTCHA": [
         {
-        "site_key": "",
-        "secret_key": ""
+        "site_key": "6LeMXlIsAAAAABprNmItFRU4671kb5f8BKHpYA8w",
+        "secret_key": "6LeMXlIsAAAAAJwwWdrRscTPnqbzbUZ64WzXg6Wi"
         }
     ],
     "BCVAPI": [
         {
-        "primary_api_key": "",
+        "primary_api_key": "e2aa77505ea2e69d70bf214ab6cb411004f5e55aa9f90175e49db31d40aae735",
         "secondary_api_key": ""
         }
     ]

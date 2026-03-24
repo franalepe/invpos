@@ -49,7 +49,11 @@ include __DIR__ . '/templates/header.php';
 ?>
 
 <div class="page-header">
-    <h1><i class="bi bi-gear"></i> Configuración</h1>
+    <h1><i class="bi bi-gear"></i> Configuración
+        <span class="help-icon">?
+            <span class="help-tooltip">Aquí puede configurar los datos de su empresa, el porcentaje de IVA, la tasa del dólar BCV y las alertas de stock.</span>
+        </span>
+    </h1>
     <p class="text-muted">Ajustes generales del sistema</p>
 </div>
 
@@ -81,7 +85,8 @@ include __DIR__ . '/templates/header.php';
                                     <option value="G" <?php echo ($empresaConfig['tipo_rif'] ?? 'J') == 'G' ? 'selected' : ''; ?>>G</option>
                                 </select>
                                 <input type="text" class="form-control" name="empresa_rif" placeholder="00000000-0"
-                                    value="<?php echo htmlspecialchars($empresaConfig['rif'] ?? ''); ?>">
+                                    value="<?php echo htmlspecialchars($empresaConfig['rif'] ?? ''); ?>"
+                                    inputmode="numeric" pattern="[0-9\-]*" maxlength="12" oninput="this.value = this.value.replace(/[^0-9\-]/g, '')">
                             </div>
                             <small class="text-muted">J=Persona Jurídica (empresa), G=Gobierno (comuna/ente público)</small>
                         </div>
@@ -90,8 +95,9 @@ include __DIR__ . '/templates/header.php';
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Teléfono</label>
-                            <input type="text" class="form-control" name="empresa_telefono"
-                                value="<?php echo htmlspecialchars($empresaConfig['telefono']); ?>">
+                            <input type="tel" class="form-control" name="empresa_telefono"
+                                value="<?php echo htmlspecialchars($empresaConfig['telefono']); ?>"
+                                inputmode="numeric" pattern="[0-9+\-\s]*" maxlength="15" oninput="this.value = this.value.replace(/[^0-9+\-\s]/g, '')">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Email</label>
@@ -129,7 +135,11 @@ include __DIR__ . '/templates/header.php';
         <!-- Configuración Tasa BCV -->
         <div class="card mb-4">
             <div class="card-header bg-white">
-                <h5 class="mb-0"><i class="bi bi-currency-dollar"></i> Tasa del Dólar BCV</h5>
+                <h5 class="mb-0"><i class="bi bi-currency-dollar"></i> Tasa del Dólar BCV
+                    <span class="help-icon">?
+                        <span class="help-tooltip">Configure cómo obtener la tasa del dólar: automática por internet o manual. Se usa para calcular precios en Bolívares.</span>
+                    </span>
+                </h5>
             </div>
             <div class="card-body">
                 <form method="POST">

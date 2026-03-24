@@ -336,7 +336,7 @@ $showBcvTicker = BCVRate::showTicker();
         <?php endif; ?>
         &nbsp;|&nbsp; <small style="opacity: 0.9;"><?php echo $bcvData['fecha']; ?></small>
     </div>
-    <style>body { padding-top: 40px; }</style>
+    <style>body { padding-top: 40px; } .theme-toggle { top: 50px !important; }</style>
     <?php endif; ?>
 
     <div class="theme-toggle" id="themeToggle">

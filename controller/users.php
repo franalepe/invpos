@@ -221,8 +221,8 @@ class UserController
             $newPassword = trim($_POST['newPassword']);
             $confirmPassword = trim($_POST['confirmPassword'] ?? '');
 
-            if (empty($newPassword) || strlen($newPassword) < 6) {
-                flash('register', 'La contraseña debe tener al menos 6 caracteres', 'alert alert-warning');
+            if (empty($newPassword) || strlen($newPassword) < 16) {
+                flash('register', 'La contraseña debe tener al menos 16 caracteres', 'alert alert-warning');
                 redirect('../view/usuarios.php');
                 return;
             }
@@ -350,8 +350,8 @@ class UserController
                 return;
             }
 
-            if (strlen($newPassword) < 6) {
-                flash('recover', 'La contraseña debe tener al menos 6 caracteres', 'alert alert-warning');
+            if (strlen($newPassword) < 16) {
+                flash('recover', 'La contraseña debe tener al menos 16 caracteres', 'alert alert-warning');
                 redirect('../view/recuperar.php');
                 return;
             }

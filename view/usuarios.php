@@ -14,7 +14,11 @@ include __DIR__ . '/templates/header.php';
 
 <div class="page-header d-flex justify-content-between align-items-center">
     <div>
-        <h1><i class="bi bi-person-gear"></i> Usuarios</h1>
+        <h1><i class="bi bi-person-gear"></i> Usuarios
+            <span class="help-icon">?
+                <span class="help-tooltip">Administre los usuarios del sistema. Puede crear, editar, desactivar usuarios y restablecer contraseñas. Solo los administradores pueden acceder.</span>
+            </span>
+        </h1>
         <p class="text-muted">Administración de usuarios del sistema</p>
     </div>
     <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#modalUsuario">
@@ -82,7 +86,7 @@ include __DIR__ . '/templates/header.php';
 
                     <div class="mb-3">
                         <label class="form-label">Contraseña *</label>
-                        <input type="password" class="form-control" name="userPwd" required minlength="6">
+                        <input type="password" class="form-control" name="userPwd" required minlength="16">
                     </div>
 
                     <div class="mb-3">
@@ -181,12 +185,12 @@ include __DIR__ . '/templates/header.php';
                     
                     <div class="mb-3">
                         <label class="form-label">Nueva Contraseña *</label>
-                        <input type="password" class="form-control" name="newPassword" required minlength="6">
+                        <input type="password" class="form-control" name="newPassword" required minlength="16">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Confirmar Nueva Contraseña *</label>
-                        <input type="password" class="form-control" name="confirmPassword" required minlength="6">
+                        <input type="password" class="form-control" name="confirmPassword" required minlength="16">
                     </div>
 
                     <hr>

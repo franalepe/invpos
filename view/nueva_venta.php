@@ -28,7 +28,11 @@ $notaCreada = isset($_GET['nota_id']) ? intval($_GET['nota_id']) : null;
 ?>
 
 <div class="page-header">
-    <h1><i class="bi bi-cart-plus"></i> Nueva Venta</h1>
+    <h1><i class="bi bi-cart-plus"></i> Nueva Venta
+        <span class="help-icon">?
+            <span class="help-tooltip">Desde aquí puede registrar una venta: busque productos, agréguelos al carrito, ingrese los datos del cliente y procese la venta.</span>
+        </span>
+    </h1>
     <p class="text-muted">Registrar nota de venta</p>
 </div>
 
@@ -127,7 +131,11 @@ $(document).ready(function() {
     <div class="col-md-8">
         <div class="card mb-3">
             <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-search"></i> Buscar Productos</h5>
+                <h5 class="card-title"><i class="bi bi-search"></i> Buscar Productos
+                    <span class="help-icon">?
+                        <span class="help-tooltip">Escriba el nombre o código del producto. Los resultados aparecerán debajo; haga clic en uno para agregarlo al carrito.</span>
+                    </span>
+                </h5>
                 <input type="text" class="form-control" id="searchProductSale" placeholder="Buscar por código o nombre...">
                 <div id="searchResults" class="mt-3"></div>
             </div>
@@ -136,7 +144,11 @@ $(document).ready(function() {
         <!-- Carrito -->
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-cart"></i> Productos a Vender</h5>
+                <h5 class="card-title"><i class="bi bi-cart"></i> Productos a Vender
+                    <span class="help-icon">?
+                        <span class="help-tooltip">Aquí se muestran los productos agregados. Puede cambiar la cantidad o eliminarlos con el botón rojo.</span>
+                    </span>
+                </h5>
                 <div class="table-responsive">
                     <table class="table" id="tableCarrito">
                         <thead>
@@ -188,7 +200,11 @@ $(document).ready(function() {
         <!-- Resumen -->
         <div class="card mb-3">
             <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-calculator"></i> Resumen</h5>
+                <h5 class="card-title"><i class="bi bi-calculator"></i> Resumen
+                    <span class="help-icon">?
+                        <span class="help-tooltip">Muestra el total de la venta en USD y Bs según la tasa BCV del día. El IVA se calcula automáticamente.</span>
+                    </span>
+                </h5>
                 
                 <div class="d-flex justify-content-between mb-1">
                     <span>Subtotal USD:</span>
@@ -232,11 +248,19 @@ $(document).ready(function() {
         <!-- Datos del Cliente -->
        <div class="card">
             <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-person"></i> Datos del Cliente</h5>
+                <h5 class="card-title"><i class="bi bi-person"></i> Datos del Cliente
+                    <span class="help-icon">?
+                        <span class="help-tooltip">Busque un cliente registrado o ingrese los datos manualmente. El nombre es obligatorio; los demás campos son opcionales.</span>
+                    </span>
+                </h5>
                 
                 <!-- Buscador de Cliente -->
                 <div class="mb-3">
-                    <label class="form-label">Buscar cliente existente</label>
+                    <label class="form-label">Buscar cliente existente
+                        <span class="help-icon">?
+                            <span class="help-tooltip">Escriba el nombre o documento de un cliente ya registrado para autocompletar sus datos.</span>
+                        </span>
+                    </label>
                     <div class="input-group">
                         <input type="text" class="form-control" id="buscarCliente" placeholder="Nombre o documento...">
                         <button class="btn btn-outline-secondary" type="button" onclick="buscarClientes()">
@@ -257,7 +281,11 @@ $(document).ready(function() {
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Documento de Identidad</label>
+                        <label class="form-label">Documento de Identidad
+                            <span class="help-icon">?
+                                <span class="help-tooltip">Seleccione el tipo (V, E, J, G, P o SC) y escriba el número. Esto aparecerá en la nota de venta.</span>
+                            </span>
+                        </label>
                         <div class="input-group">
                             <select class="form-select" name="tipo_documento" id="tipo_documento" style="max-width: 80px;">
                                 <option value="V">V</option>
@@ -267,14 +295,14 @@ $(document).ready(function() {
                                 <option value="P">P</option>
                                 <option value="SC">SC</option>
                             </select>
-                            <input type="text" class="form-control" name="cliente_documento" id="cliente_documento" placeholder="Número">
+                            <input type="text" class="form-control" name="cliente_documento" id="cliente_documento" placeholder="Número" inputmode="numeric" pattern="[0-9]*" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                         </div>
                         <small class="text-muted">V=Venezolano, E=Extranjero, J=Jurídico, G=Gobierno, P=Pasaporte, SC=Sin Cédula</small>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Teléfono</label>
-                        <input type="text" class="form-control" name="cliente_telefono" id="cliente_telefono">
+                        <input type="tel" class="form-control" name="cliente_telefono" id="cliente_telefono" inputmode="numeric" pattern="[0-9+\-\s]*" maxlength="15" oninput="this.value = this.value.replace(/[^0-9+\-\s]/g, '')">
                     </div>
 
                     <div class="mb-3">
@@ -296,7 +324,11 @@ $(document).ready(function() {
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Observaciones</label>
+                        <label class="form-label">Observaciones
+                            <span class="help-icon">?
+                                <span class="help-tooltip">Notas adicionales sobre la venta (ej: condiciones especiales, forma de pago, etc.).</span>
+                            </span>
+                        </label>
                         <textarea class="form-control" name="observaciones" rows="2"></textarea>
                     </div>
 

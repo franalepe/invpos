@@ -149,6 +149,22 @@
                 window.location.replace(logoutUrl);
             }
         })();
+
+        // Help tooltips: toggle on tap for mobile
+        (function() {
+            document.addEventListener('click', function(e) {
+                var icon = e.target.closest('.help-icon');
+                // Close all other tooltips
+                document.querySelectorAll('.help-icon.active').forEach(function(el) {
+                    if (el !== icon) el.classList.remove('active');
+                });
+                // Toggle clicked tooltip
+                if (icon) {
+                    e.stopPropagation();
+                    icon.classList.toggle('active');
+                }
+            });
+        })();
     </script>
 </body>
 </html>
