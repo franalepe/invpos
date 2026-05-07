@@ -124,8 +124,14 @@ include __DIR__ . '/templates/header.php';
             }
             $('#tableCategorias tbody').html(html);
             $('#totalCategorias').text(data.length);
-        }).fail(function() {
-            $('#tableCategorias tbody').html('<tr><td colspan="4" class="text-center text-danger">Error al cargar categorías.</td></tr>');
+        }).fail(function(jqXHR, textStatus, errorThrown) {
+            var errorMsg = 'Error al cargar categorías.';
+            if (jqXHR.responseJSON && jqXHR.responseJSON.error) {
+                errorMsg = jqXHR.responseJSON.error;
+            } else if (jqXHR.responseText) {
+                errorMsg = jqXHR.responseText;
+            }
+            $('#tableCategorias tbody').html('<tr><td colspan="4" class="text-center text-danger">Error: ' + errorMsg + '</td></tr>');
         });
     }
 

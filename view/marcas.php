@@ -124,8 +124,14 @@ include __DIR__ . '/templates/header.php';
             }
             $('#tableMarcas tbody').html(html);
             $('#totalMarcas').text(data.length);
-        }).fail(function() {
-            $('#tableMarcas tbody').html('<tr><td colspan="4" class="text-center text-danger">Error al cargar marcas.</td></tr>');
+        }).fail(function(jqXHR, textStatus, errorThrown) {
+            var errorMsg = 'Error al cargar marcas.';
+            if (jqXHR.responseJSON && jqXHR.responseJSON.error) {
+                errorMsg = jqXHR.responseJSON.error;
+            } else if (jqXHR.responseText) {
+                errorMsg = jqXHR.responseText;
+            }
+            $('#tableMarcas tbody').html('<tr><td colspan="4" class="text-center text-danger">Error: ' + errorMsg + '</td></tr>');
         });
     }
 

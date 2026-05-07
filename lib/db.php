@@ -25,7 +25,6 @@ class DB {
             $this->error = $e ->getMessage();
             echo $this->error;
         }
-
     }
 
     //preparar query para consulta
