@@ -159,38 +159,36 @@ flash('stock_message'); ?>
 
         function loadProducts() {
             $.get('../controller/items.php?type=getAll', function(data) {
-                let html = '';
+                var html = '';
                 if (data.length === 0) {
                     html = '<tr><td colspan="7" class="text-center text-muted">No hay productos registrados</td></tr>';
                 } else {
                     data.forEach(function(item) {
-                        let stockClass = item.STOCK < 10 ? 'text-danger' : (item.STOCK < 20 ? 'text-warning' : 'text-success');
-                        html += `
-                        <tr data-category="${item.CATEGORY}" data-brand="${item.BRAND}">
-                            <td>${item.CODE}</td>
-                            <td>${item.NAME}</td>
-                            <td>${item.name_brand}</td>
-                            <td>${item.category_name}</td>
-                            <td>$${parseFloat(item.PRICE).toFixed(2)}</td>
-                            <td class="${stockClass}"><strong>${item.STOCK}</strong></td>
-                            <td>
-                                <div class="btn-group btn-group-sm">
-                                    <button class="btn btn-outline-primary" onclick="editProduct(${item.ID})" title="Editar">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-                                    <button class="btn btn-outline-success" onclick="adjustStock(${item.ID}, 'increase')" title="Aumentar stock">
-                                        <i class="bi bi-plus"></i>
-                                    </button>
-                                    <button class="btn btn-outline-warning" onclick="adjustStock(${item.ID}, 'decrease')" title="Disminuir stock">
-                                        <i class="bi bi-dash"></i>
-                                    </button>
-                                    <button class="btn btn-outline-danger" onclick="deleteProduct(${item.ID})" title="Eliminar">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
+                        var stockClass = item.STOCK < 10 ? 'text-danger' : (item.STOCK < 20 ? 'text-warning' : 'text-success');
+                        html += '<tr data-category="' + item.CATEGORY + '" data-brand="' + item.BRAND + '">' +
+                            '<td>' + item.CODE + '</td>' +
+                            '<td>' + item.NAME + '</td>' +
+                            '<td>' + item.name_brand + '</td>' +
+                            '<td>' + item.category_name + '</td>' +
+                            '<td>$' + parseFloat(item.PRICE).toFixed(2) + '</td>' +
+                            '<td class="' + stockClass + '"><strong>' + item.STOCK + '</strong></td>' +
+                            '<td>' +
+                                '<div class="btn-group btn-group-sm">' +
+                                    '<button class="btn btn-outline-primary" onclick="editProduct(' + item.ID + ')" title="Editar">' +
+                                        '<i class="bi bi-pencil"></i>' +
+                                    '</button>' +
+                                    '<button class="btn btn-outline-success" onclick="adjustStock(' + item.ID + ', \'increase\')" title="Aumentar stock">' +
+                                        '<i class="bi bi-plus"></i>' +
+                                    '</button>' +
+                                    '<button class="btn btn-outline-warning" onclick="adjustStock(' + item.ID + ', \'decrease\')" title="Disminuir stock">' +
+                                        '<i class="bi bi-dash"></i>' +
+                                    '</button>' +
+                                    '<button class="btn btn-outline-danger" onclick="deleteProduct(' + item.ID + ')" title="Eliminar">' +
+                                        '<i class="bi bi-trash"></i>' +
+                                    '</button>' +
+                                '</div>' +
+                            '</td>' +
+                        '</tr>';
                     });
                 }
                 $('#tableProductos tbody').html(html);
@@ -203,20 +201,20 @@ flash('stock_message'); ?>
         $('#filterCategory, #filterBrand').on('change', filterTable);
 
         function filterTable() {
-            let search = $('#searchProduct').val().toLowerCase();
-            let category = $('#filterCategory').val();
-            let brand = $('#filterBrand').val();
+            var search = $('#searchProduct').val().toLowerCase();
+            var category = $('#filterCategory').val();
+            var brand = $('#filterBrand').val();
 
             $('#tableProductos tbody tr').each(function() {
                 if ($(this).find('td').length === 1) return; // Ignorar fila de "No hay productos"
                 
-                let text = $(this).text().toLowerCase();
-                let itemCategory = $(this).data('category') ? $(this).data('category').toString() : '';
-                let itemBrand = $(this).data('brand') ? $(this).data('brand').toString() : '';
+                var text = $(this).text().toLowerCase();
+                var itemCategory = $(this).data('category') ? $(this).data('category').toString() : '';
+                var itemBrand = $(this).data('brand') ? $(this).data('brand').toString() : '';
 
-                let matchSearch = search === '' || text.indexOf(search) > -1;
-                let matchCategory = category === '' || itemCategory === category;
-                let matchBrand = brand === '' || itemBrand === brand;
+                var matchSearch = search === '' || text.indexOf(search) > -1;
+                var matchCategory = category === '' || itemCategory === category;
+                var matchBrand = brand === '' || itemBrand === brand;
 
                 $(this).toggle(matchSearch && matchCategory && matchBrand);
             });
@@ -224,11 +222,11 @@ flash('stock_message'); ?>
 
         function loadCategories() {
             $.get('../controller/categories.php?action=getAll', function(data) {
-                let options = '<option value="">Seleccionar...</option>';
-                let filterOptions = '<option value="">Todas las categorías</option>';
+                var options = '<option value="">Seleccionar...</option>';
+                var filterOptions = '<option value="">Todas las categorías</option>';
                 data.forEach(function(cat) {
-                    options += `<option value="${cat.id_categoria}">${cat.nombre_categoria}</option>`;
-                    filterOptions += `<option value="${cat.id_categoria}">${cat.nombre_categoria}</option>`;
+                    options += '<option value="' + cat.id_categoria + '">' + cat.nombre_categoria + '</option>';
+                    filterOptions += '<option value="' + cat.id_categoria + '">' + cat.nombre_categoria + '</option>';
                 });
                 $('#productCategory').html(options);
                 $('#filterCategory').html(filterOptions);
@@ -237,11 +235,11 @@ flash('stock_message'); ?>
 
         function loadBrands() {
             $.get('../controller/brands.php?action=getAll', function(data) {
-                let options = '<option value="">Seleccionar...</option>';
-                let filterOptions = '<option value="">Todas las marcas</option>';
+                var options = '<option value="">Seleccionar...</option>';
+                var filterOptions = '<option value="">Todas las marcas</option>';
                 data.forEach(function(brand) {
-                    options += `<option value="${brand.id_brand}">${brand.name_brand}</option>`;
-                    filterOptions += `<option value="${brand.id_brand}">${brand.name_brand}</option>`;
+                    options += '<option value="' + brand.id_brand + '">' + brand.name_brand + '</option>';
+                    filterOptions += '<option value="' + brand.id_brand + '">' + brand.name_brand + '</option>';
                 });
                 $('#productBrand').html(options);
                 $('#filterBrand').html(filterOptions);
@@ -249,7 +247,7 @@ flash('stock_message'); ?>
         }
 
         window.editProduct = function(id) {
-            $.get(`../controller/items.php?type=getById&id=${id}`, function(data) {
+            $.get('../controller/items.php?type=getById&id=' + id, function(data) {
                 $('#modalProductoTitle').text('Editar Producto');
                 $('#formType').val('editItem');
                 $('#productId').val(data.ID);
@@ -272,7 +270,7 @@ flash('stock_message'); ?>
 
         window.deleteProduct = function(id) {
             if (confirm('¿Está seguro de eliminar este producto?')) {
-                window.location.href = `../controller/items.php?type=delete&id=${id}`;
+                window.location.href = '../controller/items.php?type=delete&id=' + id;
             }
         };
 

@@ -37,19 +37,19 @@ class ItemController
         // Validar data
         if (empty($_POST['code']) || empty($_POST['name']) || empty($_POST['brand']) || empty($_POST['category']) || empty($_POST['price']) || empty($_POST['stock'])) {
             flash('add_item', 'Por favor, complete todos los campos', 'alert alert-warning');
-            redirect('../view/dashboard.php');
+            redirect('../view/productos.php');
             return;
         }
 
         if (strlen($_POST['code']) > 50 || strlen($_POST['name']) > 100) {
             flash('add_item', 'El código o el nombre exceden la longitud máxima permitida', 'alert alert-warning');
-            redirect('../view/dashboard.php');
+            redirect('../view/productos.php');
             return;
         }
 
         if (!is_numeric($_POST['price']) || $_POST['price'] < 0 || !is_numeric($_POST['stock']) || $_POST['stock'] < 0) {
             flash('add_item', 'El precio y el stock deben ser valores numéricos positivos', 'alert alert-warning');
-            redirect('../view/dashboard.php');
+            redirect('../view/productos.php');
             return;
         }
 
@@ -80,10 +80,10 @@ class ItemController
 
             AuditLog::log('CREATE', "Producto agregado: " . $_POST['name'] . " (Código: " . $_POST['code'] . ")", 'items', $itemId);
             flash('add_item', 'Item añadido correctamente', 'alert alert-success');
-            redirect('../view/dashboard.php#add-product');
+            redirect('../view/productos.php');
         } else {
             flash('add_item', 'Error al añadir el item', 'alert alert-danger');
-            redirect('../view/dashboard.php');
+            redirect('../view/productos.php');
         }
     }
 
@@ -94,14 +94,14 @@ class ItemController
             if ($result['success']) {
                 AuditLog::log('UPDATE', "Producto actualizado (ID: " . $data['id'] . ")", 'items', $data['id']);
                 flash('edit_item', 'Item modificado correctamente', 'alert alert-success');
-                redirect('../view/dashboard.php#add-product');
+                redirect('../view/productos.php');
             } else {
                 flash('edit_item', 'Error al modificar el item', 'alert alert-danger');
-                redirect('../view/dashboard.php');
+                redirect('../view/productos.php');
             }
         } else {
             flash('edit_item', 'Error al procesar la solicitud', 'alert alert-danger');
-            redirect('../view/dashboard.php');
+            redirect('../view/productos.php');
         }
     }
 
@@ -129,7 +129,7 @@ class ItemController
 
         if (empty($id) || empty($quantity) || $quantity <= 0) {
             flash('stock_message', 'Cantidad inválida', 'alert alert-warning');
-            redirect('../view/dashboard.php');
+            redirect('../view/productos.php');
         }
 
         if ($this->itemModel->increaseStock($id, $quantity)) {
@@ -149,7 +149,7 @@ class ItemController
         } else {
             flash('stock_message', 'Error al aumentar el stock', 'alert alert-danger');
         }
-        redirect('../view/dashboard.php');
+        redirect('../view/productos.php');
     }
 
     public function decreaseStock()
@@ -159,7 +159,7 @@ class ItemController
 
         if (empty($id) || empty($quantity) || $quantity <= 0) {
             flash('stock_message', 'Cantidad inválida', 'alert alert-warning');
-            redirect('../view/dashboard.php');
+            redirect('../view/productos.php');
         }
 
         if ($this->itemModel->decreaseStock($id, $quantity)) {
@@ -179,7 +179,7 @@ class ItemController
         } else {
             flash('stock_message', 'Error al disminuir el stock o cantidad insuficiente', 'alert alert-danger');
         }
-        redirect('../view/dashboard.php');
+        redirect('../view/productos.php');
     }
 }
 
@@ -210,10 +210,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if (isset($_GET['id'])) {
                 $ItemController->deleteItem($_GET['id']);
                 flash('delete_item', 'Item eliminado correctamente', 'alert alert-success');
-                redirect('../view/dashboard.php');
+                redirect('../view/productos.php');
             } else {
                 flash('delete_item', 'ID de item no proporcionado', 'alert alert-warning');
-                redirect('../view/dashboard.php');
+                redirect('../view/productos.php');
             }
             break;
         case 'getAll':
@@ -233,6 +233,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
             break;
         default:
-            redirect('../view/dashboard.php');
+            redirect('../view/productos.php');
     }
 }
