@@ -94,8 +94,9 @@ include __DIR__ . '/templates/header.php';
 </div>
 
 <script>
-    let currentNotaId = null;
-    const tasaBCV = <?php echo $bcvRate['success'] ? $bcvRate['rate'] : 0; ?>;
+    var currentNotaId = null;
+    var tasaBCV = <?php echo $bcvRate['success'] ? $bcvRate['rate'] : 0; ?>;
+    var isAdmin = <?php echo $_SESSION['isAdmin'] == 1 ? 'true' : 'false'; ?>;
 
     $(document).ready(function() {
         loadVentas();
@@ -108,50 +109,54 @@ include __DIR__ . '/templates/header.php';
         return '---';
     }
 
+    function formatNumber(num) {
+        return num.toFixed(2);
+    }
+
     function loadVentas() {
-        let params = '?action=listar';
+        var params = '?action=listar';
 
         if ($('#fechaDesde').val()) params += '&fecha_desde=' + $('#fechaDesde').val();
         if ($('#fechaHasta').val()) params += '&fecha_hasta=' + $('#fechaHasta').val();
         if ($('#filterEstado').val()) params += '&estado=' + $('#filterEstado').val();
 
         $.get('../controller/facturas.php' + params, function(response) {
-            let html = '';
+            var html = '';
             if (response.facturas.length === 0) {
                 html = '<tr><td colspan="7" class="text-center text-muted">No hay notas de venta registradas</td></tr>';
             } else {
                 response.facturas.forEach(function(nota) {
-                    let estadoBadge = nota.estado === 'activa' ?
+                    var estadoBadge = nota.estado === 'activa' ?
                         '<span class="badge bg-success">Activa</span>' :
                         '<span class="badge bg-danger">Anulada</span>';
                     
-                    let totalUSD = parseFloat(nota.total);
-                    // Usar tasa BCV HISTÓRICA guardada en la nota
-                    let tasaHistorica = parseFloat(nota.tasa_bcv) || 0;
-                    let totalBs = tasaHistorica > 0 ? (totalUSD * tasaHistorica).toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '---';
+                    var totalUSD = parseFloat(nota.total);
+                    var tasaHistorica = parseFloat(nota.tasa_bcv) || 0;
+                    var totalBs = tasaHistorica > 0 ? formatNumber(totalUSD * tasaHistorica) : '---';
 
-                    html += `
-                    <tr>
-                        <td><strong>NV-${nota.numero_factura}</strong></td>
-                        <td>${new Date(nota.fecha_creacion).toLocaleDateString()}</td>
-                        <td>${nota.cliente_nombre}</td>
-                        <td>$${totalUSD.toFixed(2)}</td>
-                        <td class="text-success">Bs. ${totalBs}</td>
-                        <td>${estadoBadge}</td>
-                        <td>
-                            <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-primary" onclick="verNota(${nota.id_factura})" title="Ver">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                                ${nota.estado === 'activa' && <?php echo $_SESSION['isAdmin'] == 1 ? 'true' : 'false'; ?> ? `
-                                    <button class="btn btn-outline-danger" onclick="anularNota(${nota.id_factura})" title="Anular">
-                                        <i class="bi bi-x-circle"></i>
-                                    </button>
-                                ` : ''}
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                    var anularBtn = '';
+                    if (nota.estado === 'activa' && isAdmin) {
+                        anularBtn = '<button class="btn btn-outline-danger" onclick="anularNota(' + nota.id_factura + ')" title="Anular">' +
+                                        '<i class="bi bi-x-circle"></i>' +
+                                    '</button>';
+                    }
+
+                    html += '<tr>' +
+                        '<td><strong>NV-' + nota.numero_factura + '</strong></td>' +
+                        '<td>' + new Date(nota.fecha_creacion).toLocaleDateString() + '</td>' +
+                        '<td>' + nota.cliente_nombre + '</td>' +
+                        '<td>$' + totalUSD.toFixed(2) + '</td>' +
+                        '<td class="text-success">Bs. ' + totalBs + '</td>' +
+                        '<td>' + estadoBadge + '</td>' +
+                        '<td>' +
+                            '<div class="btn-group btn-group-sm">' +
+                                '<button class="btn btn-outline-primary" onclick="verNota(' + nota.id_factura + ')" title="Ver">' +
+                                    '<i class="bi bi-eye"></i>' +
+                                '</button>' +
+                                anularBtn +
+                            '</div>' +
+                        '</td>' +
+                    '</tr>';
                 });
             }
             $('#tableVentas tbody').html(html);
@@ -160,82 +165,64 @@ include __DIR__ . '/templates/header.php';
 
     function verNota(id) {
         currentNotaId = id;
-        $.get(`../controller/facturas.php?action=ver&id=${id}`, function(response) {
+        $.get('../controller/facturas.php?action=ver&id=' + id, function(response) {
             if (response.success) {
-                let nota = response.factura;
-                let detalles = response.detalles;
+                var nota = response.factura;
+                var detalles = response.detalles;
                 
-                let totalUSD = parseFloat(nota.total);
-                // Usar tasa BCV HISTÓRICA guardada en la nota
-                let tasaHistorica = parseFloat(nota.tasa_bcv) || 0;
-                let porcentajeIVA = parseFloat(nota.porcentaje_iva) || 0;
-                let totalBs = tasaHistorica > 0 ? (totalUSD * tasaHistorica).toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '---';
+                var totalUSD = parseFloat(nota.total);
+                var tasaHistorica = parseFloat(nota.tasa_bcv) || 0;
+                var porcentajeIVA = parseFloat(nota.porcentaje_iva) || 0;
+                var totalBs = tasaHistorica > 0 ? formatNumber(totalUSD * tasaHistorica) : '---';
 
-                let html = `
-                <div class="text-center mb-4">
-                    <h3>Nota de Venta #NV-${nota.numero_factura}</h3>
-                    <p class="text-muted">${new Date(nota.fecha_creacion).toLocaleString()}</p>
-                </div>
-                
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <h6>Cliente:</h6>
-                        <p class="mb-1"><strong>${nota.cliente_nombre}</strong></p>
-                        ${nota.cliente_documento ? `<p class="mb-1">Doc: ${nota.cliente_documento}</p>` : ''}
-                        ${nota.cliente_telefono ? `<p class="mb-1">Tel: ${nota.cliente_telefono}</p>` : ''}
-                    </div>
-                    <div class="col-md-6 text-end">
-                        <p>Estado: ${nota.estado === 'activa' ? '<span class="badge bg-success">Activa</span>' : '<span class="badge bg-danger">Anulada</span>'}</p>
-                        ${tasaHistorica > 0 ? `<p class="text-muted small">Tasa BCV histórica: ${tasaHistorica.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs/$</p>` : ''}
-                        ${porcentajeIVA > 0 ? `<p class="text-muted small">IVA: ${porcentajeIVA}%</p>` : ''}
-                    </div>
-                </div>
-                
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Precio</th>
-                            <th>Cant.</th>
-                            <th>Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
+                var estadoHtml = nota.estado === 'activa' ? '<span class="badge bg-success">Activa</span>' : '<span class="badge bg-danger">Anulada</span>';
+                var tasaInfo = tasaHistorica > 0 ? '<p class="text-muted small">Tasa BCV histórica: ' + formatNumber(tasaHistorica) + ' Bs/$</p>' : '';
+                var ivaInfo = porcentajeIVA > 0 ? '<p class="text-muted small">IVA: ' + porcentajeIVA + '%</p>' : '';
+                var docInfo = nota.cliente_documento ? '<p class="mb-1">Doc: ' + nota.cliente_documento + '</p>' : '';
+                var telInfo = nota.cliente_telefono ? '<p class="mb-1">Tel: ' + nota.cliente_telefono + '</p>' : '';
+
+                var html = '<div class="text-center mb-4">' +
+                    '<h3>Nota de Venta #NV-' + nota.numero_factura + '</h3>' +
+                    '<p class="text-muted">' + new Date(nota.fecha_creacion).toLocaleString() + '</p>' +
+                '</div>' +
+                '<div class="row mb-4">' +
+                    '<div class="col-md-6">' +
+                        '<h6>Cliente:</h6>' +
+                        '<p class="mb-1"><strong>' + nota.cliente_nombre + '</strong></p>' +
+                        docInfo + telInfo +
+                    '</div>' +
+                    '<div class="col-md-6 text-end">' +
+                        '<p>Estado: ' + estadoHtml + '</p>' +
+                        tasaInfo + ivaInfo +
+                    '</div>' +
+                '</div>' +
+                '<table class="table">' +
+                    '<thead><tr>' +
+                        '<th>Producto</th><th>Precio</th><th>Cant.</th><th>Subtotal</th>' +
+                    '</tr></thead>' +
+                    '<tbody>';
 
                 detalles.forEach(function(det) {
-                    html += `
-                    <tr>
-                        <td>${det.nombre_producto}</td>
-                        <td>$${parseFloat(det.precio_unitario).toFixed(2)}</td>
-                        <td>${det.cantidad}</td>
-                        <td>$${parseFloat(det.subtotal).toFixed(2)}</td>
-                    </tr>
-                `;
+                    html += '<tr>' +
+                        '<td>' + det.nombre_producto + '</td>' +
+                        '<td>$' + parseFloat(det.precio_unitario).toFixed(2) + '</td>' +
+                        '<td>' + det.cantidad + '</td>' +
+                        '<td>$' + parseFloat(det.subtotal).toFixed(2) + '</td>' +
+                    '</tr>';
                 });
 
-                html += `
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
-                            <td>$${parseFloat(nota.subtotal).toFixed(2)}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="3" class="text-end"><strong>IVA (${porcentajeIVA}%):</strong></td>
-                            <td>$${parseFloat(nota.impuestos).toFixed(2)}</td>
-                        </tr>
-                        <tr class="table-primary">
-                            <td colspan="3" class="text-end"><h5>Total USD:</h5></td>
-                            <td><h5>$${totalUSD.toFixed(2)}</h5></td>
-                        </tr>
-                        <tr class="table-success">
-                            <td colspan="3" class="text-end"><h5>Total Bs:</h5></td>
-                            <td><h5>Bs. ${totalBs}</h5></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            `;
+                html += '</tbody>' +
+                    '<tfoot>' +
+                        '<tr><td colspan="3" class="text-end"><strong>Subtotal:</strong></td>' +
+                        '<td>$' + parseFloat(nota.subtotal).toFixed(2) + '</td></tr>' +
+                        '<tr><td colspan="3" class="text-end"><strong>IVA (' + porcentajeIVA + '%):</strong></td>' +
+                        '<td>$' + parseFloat(nota.impuestos).toFixed(2) + '</td></tr>' +
+                        '<tr class="table-primary"><td colspan="3" class="text-end"><h5>Total USD:</h5></td>' +
+                        '<td><h5>$' + totalUSD.toFixed(2) + '</h5></td></tr>' +
+                        '<tr class="table-success"><td colspan="3" class="text-end"><h5>Total Bs:</h5></td>' +
+                        '<td><h5>Bs. ' + totalBs + '</h5></td></tr>' +
+                    '</tfoot>' +
+                '</table>';
 
                 $('#notaContent').html(html);
                 new bootstrap.Modal(document.getElementById('modalVerNota')).show();
@@ -244,7 +231,7 @@ include __DIR__ . '/templates/header.php';
     }
 
     function anularNota(id) {
-        let motivo = prompt('Ingrese el motivo de anulación:');
+        var motivo = prompt('Ingrese el motivo de anulación:');
         if (motivo) {
             $.post('../controller/facturas.php?action=anular', {
                 factura_id: id,
@@ -256,7 +243,7 @@ include __DIR__ . '/templates/header.php';
     }
 
     function printNota() {
-        window.open(`imprimir_nota.php?id=${currentNotaId}`, '_blank');
+        window.open('imprimir_nota.php?id=' + currentNotaId, '_blank');
     }
 </script>
 
