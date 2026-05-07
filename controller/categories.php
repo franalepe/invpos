@@ -120,12 +120,22 @@ if (isset($_GET['action'])) {
             break;
         case 'getAll':
             header('Content-Type: application/json');
-            echo json_encode($CategoryController->getCategories());
+            try {
+                echo json_encode($CategoryController->getCategories());
+            } catch (Exception $e) {
+                http_response_code(500);
+                echo json_encode(['error' => $e->getMessage()]);
+            }
             break;
         case 'getById':
             if (isset($_GET['id'])) {
                 header('Content-Type: application/json');
-                echo json_encode($CategoryController->getCategoryById($_GET['id']));
+                try {
+                    echo json_encode($CategoryController->getCategoryById($_GET['id']));
+                } catch (Exception $e) {
+                    http_response_code(500);
+                    echo json_encode(['error' => $e->getMessage()]);
+                }
             }
             break;
         default:

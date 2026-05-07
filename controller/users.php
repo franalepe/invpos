@@ -33,20 +33,25 @@ class UserController
             }
 
             // Validar reCAPTCHA
-            $recaptchaResponse = $_POST['g-recaptcha-response'] ?? '';
-            if (empty($recaptchaResponse)) {
-                flash('login', 'Por favor, complete el captcha', 'alert alert-warning');
-                redirect('../view/login.php');
-                return;
-            }
+            $host = $_SERVER['HTTP_HOST'] ?? '';
+            $isLocalHost = preg_match('/^192\.168\.|^10\.|^172\.(1[6-9]|2[0-9]|3[0-1])\.|^127\.|^localhost/', $host) || $host === '::1';
 
-            $response = file_get_contents('https://www.google.com/recaptcha/api/siteverify?secret=' . RECAPTCHA_SECRET_KEY . '&response=' . $recaptchaResponse);
-            $responseData = json_decode($response);
-            
-            if (!$responseData->success) {
-                flash('login', 'Verificación de captcha fallida.', 'alert alert-danger');
-                redirect('../view/login.php');
-                return;
+            if (!$isLocalHost) {
+                $recaptchaResponse = $_POST['g-recaptcha-response'] ?? '';
+                if (empty($recaptchaResponse)) {
+                    flash('login', 'Por favor, complete el captcha', 'alert alert-warning');
+                    redirect('../view/login.php');
+                    return;
+                }
+
+                $response = file_get_contents('https://www.google.com/recaptcha/api/siteverify?secret=' . RECAPTCHA_SECRET_KEY . '&response=' . $recaptchaResponse);
+                $responseData = json_decode($response);
+                
+                if (!$responseData->success) {
+                    flash('login', 'Verificación de captcha fallida.', 'alert alert-danger');
+                    redirect('../view/login.php');
+                    return;
+                }
             }
 
             // Buscar usuario

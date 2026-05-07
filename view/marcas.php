@@ -100,37 +100,37 @@ include __DIR__ . '/templates/header.php';
 
     function loadMarcas() {
         $.get('../controller/brands.php?action=getAll', function(data) {
-            let html = '';
+            var html = '';
             if (data.length === 0) {
                 html = '<tr><td colspan="4" class="text-center text-muted">No hay marcas registradas</td></tr>';
             } else {
                 data.forEach(function(marca) {
-                    html += `
-                    <tr>
-                        <td><strong>${marca.name_brand}</strong></td>
-                        <td>${marca.description_brand || '-'}</td>
-                        <td>${new Date(marca.date_added).toLocaleDateString()}</td>
-                        <td>
-                            <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-primary" onclick="editMarca(${marca.id_brand})" title="Editar">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-outline-danger" onclick="deleteMarca(${marca.id_brand})" title="Eliminar">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                    html += '<tr>' +
+                        '<td><strong>' + marca.name_brand + '</strong></td>' +
+                        '<td>' + (marca.description_brand || '-') + '</td>' +
+                        '<td>' + new Date(marca.date_added).toLocaleDateString() + '</td>' +
+                        '<td>' +
+                            '<div class="btn-group btn-group-sm">' +
+                                '<button class="btn btn-outline-primary" onclick="editMarca(' + marca.id_brand + ')" title="Editar">' +
+                                    '<i class="bi bi-pencil"></i>' +
+                                '</button>' +
+                                '<button class="btn btn-outline-danger" onclick="deleteMarca(' + marca.id_brand + ')" title="Eliminar">' +
+                                    '<i class="bi bi-trash"></i>' +
+                                '</button>' +
+                            '</div>' +
+                        '</td>' +
+                    '</tr>';
                 });
             }
             $('#tableMarcas tbody').html(html);
             $('#totalMarcas').text(data.length);
+        }).fail(function() {
+            $('#tableMarcas tbody').html('<tr><td colspan="4" class="text-center text-danger">Error al cargar marcas.</td></tr>');
         });
     }
 
     window.editMarca = function(id) {
-        $.get(`../controller/brands.php?action=getById&id=${id}`, function(data) {
+        $.get('../controller/brands.php?action=getById&id=' + id, function(data) {
             $('#modalMarcaTitle').text('Editar Marca');
             $('#formMarca').attr('action', '../controller/brands.php?action=update');
             $('#marcaId').val(data.id_brand);
@@ -142,7 +142,7 @@ include __DIR__ . '/templates/header.php';
 
     window.deleteMarca = function(id) {
         if (confirm('¿Está seguro de eliminar esta marca? Los productos asociados quedarán sin marca.')) {
-            window.location.href = `../controller/brands.php?action=delete&id=${id}`;
+            window.location.href = '../controller/brands.php?action=delete&id=' + id;
         }
     };
 

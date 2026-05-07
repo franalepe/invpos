@@ -100,37 +100,37 @@ include __DIR__ . '/templates/header.php';
 
     function loadCategorias() {
         $.get('../controller/categories.php?action=getAll', function(data) {
-            let html = '';
+            var html = '';
             if (data.length === 0) {
                 html = '<tr><td colspan="4" class="text-center text-muted">No hay categorías registradas</td></tr>';
             } else {
                 data.forEach(function(cat) {
-                    html += `
-                    <tr>
-                        <td><strong>${cat.nombre_categoria}</strong></td>
-                        <td>${cat.descripcion_categoria || '-'}</td>
-                        <td>${new Date(cat.date_added).toLocaleDateString()}</td>
-                        <td>
-                            <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-primary" onclick="editCategoria(${cat.id_categoria})" title="Editar">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-outline-danger" onclick="deleteCategoria(${cat.id_categoria})" title="Eliminar">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                    html += '<tr>' +
+                        '<td><strong>' + cat.nombre_categoria + '</strong></td>' +
+                        '<td>' + (cat.descripcion_categoria || '-') + '</td>' +
+                        '<td>' + new Date(cat.date_added).toLocaleDateString() + '</td>' +
+                        '<td>' +
+                            '<div class="btn-group btn-group-sm">' +
+                                '<button class="btn btn-outline-primary" onclick="editCategoria(' + cat.id_categoria + ')" title="Editar">' +
+                                    '<i class="bi bi-pencil"></i>' +
+                                '</button>' +
+                                '<button class="btn btn-outline-danger" onclick="deleteCategoria(' + cat.id_categoria + ')" title="Eliminar">' +
+                                    '<i class="bi bi-trash"></i>' +
+                                '</button>' +
+                            '</div>' +
+                        '</td>' +
+                    '</tr>';
                 });
             }
             $('#tableCategorias tbody').html(html);
             $('#totalCategorias').text(data.length);
+        }).fail(function() {
+            $('#tableCategorias tbody').html('<tr><td colspan="4" class="text-center text-danger">Error al cargar categorías.</td></tr>');
         });
     }
 
     window.editCategoria = function(id) {
-        $.get(`../controller/categories.php?action=getById&id=${id}`, function(data) {
+        $.get('../controller/categories.php?action=getById&id=' + id, function(data) {
             $('#modalCategoriaTitle').text('Editar Categoría');
             $('#formCategoria').attr('action', '../controller/categories.php?action=update');
             $('#categoriaId').val(data.id_categoria);
@@ -142,7 +142,7 @@ include __DIR__ . '/templates/header.php';
 
     window.deleteCategoria = function(id) {
         if (confirm('¿Está seguro de eliminar esta categoría? Los productos asociados quedarán sin categoría.')) {
-            window.location.href = `../controller/categories.php?action=delete&id=${id}`;
+            window.location.href = '../controller/categories.php?action=delete&id=' + id;
         }
     };
 

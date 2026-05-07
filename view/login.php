@@ -369,8 +369,18 @@ $showBcvTicker = BCVRate::showTicker();
                     <a href="recuperar.php">¿Olvidaste tu contraseña?</a>
                 </div>
                 
-                <div class="g-recaptcha" data-sitekey="<?php echo RECAPTCHA_SITE_KEY; ?>" data-theme="light"></div>
+                <?php 
+                $host = $_SERVER['HTTP_HOST'] ?? '';
+                $isLocalHost = preg_match('/^192\.168\.|^10\.|^172\.(1[6-9]|2[0-9]|3[0-1])\.|^127\.|^localhost/', $host) || $host === '::1';
                 
+                if (!$isLocalHost): 
+                ?>
+                <div class="g-recaptcha" data-sitekey="<?php echo RECAPTCHA_SITE_KEY; ?>" data-theme="light"></div>
+                <?php else: ?>
+                <div class="alert alert-info py-1 px-2 mb-3 text-center" style="font-size: 13px; transform: scale(0.9);">
+                    <i class='bx bx-check-shield'></i> Captcha omitido (Red Local)
+                </div>
+                <?php endif; ?>
                 <button type="submit" class="btn-primary-custom">Iniciar Sesión</button>
             </form>
         </div>
