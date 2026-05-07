@@ -722,7 +722,7 @@ $showBcvTicker = BCVRate::showTicker();
                         <li>
                             <hr class="dropdown-divider">
                         </li>
-                        <li><a class="dropdown-item text-danger" href="../controller/users.php?action=logout"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a></li>
+                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#logoutConfirmModal"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a></li>
                     </ul>
                 </div>
             </div>
@@ -730,6 +730,34 @@ $showBcvTicker = BCVRate::showTicker();
 
         <!-- Content Area -->
         <div class="content-area">
+
+        <!-- Modal Confirmación Cerrar Sesión -->
+        <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="border-radius: 12px; overflow: hidden;">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="logoutConfirmModalLabel">
+                            <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <div style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;">
+                            <i class="bi bi-question-circle"></i>
+                        </div>
+                        <p class="mb-0" style="font-size: 1.1rem;">¿Está seguro que desea cerrar sesión?</p>
+                    </div>
+                    <div class="modal-footer justify-content-center border-0 pb-4">
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+                            <i class="bi bi-x-lg me-1"></i>Cancelar
+                        </button>
+                        <a href="../controller/users.php?action=logout" class="btn btn-danger px-4" id="confirmLogoutBtn">
+                            <i class="bi bi-box-arrow-right me-1"></i>Sí, cerrar sesión
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
         
         <script>
             // Toggle Modo Oscuro - Cargar preferencia guardada
