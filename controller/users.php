@@ -93,9 +93,8 @@ class UserController
 
             // Verificar si tiene 2FA activado Y no es dispositivo confiable
             if ($user->totp_enabled && !isTrustedDevice($user->userId)) {
-                // Guardar usuario pendiente de 2FA y el módulo seleccionado
+                // Guardar usuario pendiente de 2FA
                 $_SESSION['pending_2fa_user'] = $user->userId;
-                $_SESSION['pending_modulo'] = isset($_POST['modulo']) && $_POST['modulo'] === 'inventario' ? 'inventario' : 'ventas';
                 redirect('../view/verificar_2fa.php');
                 return;
             }
@@ -105,10 +104,7 @@ class UserController
             $_SESSION['userName'] = $user->userName;
             $_SESSION['userUid'] = $user->userUid;
             $_SESSION['isAdmin'] = $user->IS_ADMIN;
-            
-            // Guardar módulo seleccionado (inventario o ventas)
-            $modulo = isset($_POST['modulo']) && $_POST['modulo'] === 'inventario' ? 'inventario' : 'ventas';
-            $_SESSION['modulo'] = $modulo;
+
 
             $this->userModel->updateLastLogin($user->userId);
             AuditLog::loginSuccess($user->userId, $user->userName);
@@ -119,7 +115,6 @@ class UserController
     public function logout()
     {
         AuditLog::logout();
-        removeTrustedDevice(); // Opcional: quitar dispositivo de confianza al cerrar sesión
         session_unset();
         session_destroy();
         flash('login', 'Sesión cerrada correctamente', 'alert alert-success');
@@ -157,6 +152,12 @@ class UserController
                 return;
             }
 
+            if (strlen($data['userName']) > 120 || strlen($data['userUid']) > 120) {
+                flash('register', 'El nombre o usuario excede los 120 caracteres', 'alert alert-warning');
+                redirect('../view/usuarios.php');
+                return;
+            }
+
             if ($this->userModel->findUserByUsername($data['userUid'])) {
                 flash('register', 'El nombre de usuario ya existe', 'alert alert-warning');
                 redirect('../view/usuarios.php');
@@ -164,6 +165,8 @@ class UserController
             }
 
             if ($this->userModel->register($data)) {
+                $newUserId = $this->userModel->findUserByUsername($data['userUid'])->userId;
+                AuditLog::log('CREATE', "Usuario creado: " . $data['userUid'], 'users', $newUserId);
                 flash('register', 'Usuario registrado correctamente', 'alert alert-success');
             } else {
                 flash('register', 'Error al registrar usuario', 'alert alert-danger');
@@ -192,7 +195,14 @@ class UserController
             $userName = htmlspecialchars(trim($_POST['userName']));
             $isAdmin = isset($_POST['IS_ADMIN']) ? 1 : 0;
 
+            if (empty($userName) || strlen($userName) > 120) {
+                flash('register', 'Nombre inválido o excede límite de caracteres', 'alert alert-warning');
+                redirect('../view/usuarios.php');
+                return;
+            }
+
             if ($this->userModel->updateUser($userId, $userName, $isAdmin)) {
+                AuditLog::log('UPDATE', "Usuario actualizado (ID: $userId). Admin: $isAdmin", 'users', $userId);
                 flash('register', 'Usuario actualizado correctamente', 'alert alert-success');
             } else {
                 flash('register', 'Error al actualizar usuario', 'alert alert-danger');
@@ -221,8 +231,8 @@ class UserController
             $newPassword = trim($_POST['newPassword']);
             $confirmPassword = trim($_POST['confirmPassword'] ?? '');
 
-            if (empty($newPassword) || strlen($newPassword) < 16) {
-                flash('register', 'La contraseña debe tener al menos 16 caracteres', 'alert alert-warning');
+            if (empty($newPassword) || strlen($newPassword) < 8) {
+                flash('register', 'La contraseña debe tener al menos 8 caracteres', 'alert alert-warning');
                 redirect('../view/usuarios.php');
                 return;
             }
@@ -234,6 +244,7 @@ class UserController
             }
 
             if ($this->userModel->updatePassword($userId, $newPassword)) {
+                AuditLog::log('PASSWORD_CHANGE', "Contraseña restablecida (ID: $userId) por admin", 'users', $userId);
                 flash('register', 'Contraseña restablecida correctamente', 'alert alert-success');
             } else {
                 flash('register', 'Error al restablecer contraseña', 'alert alert-danger');
@@ -295,6 +306,7 @@ class UserController
 
             $userId = htmlspecialchars(trim($_POST['userId']));
             if ($this->userModel->disableUser($userId)) {
+                AuditLog::log('DISABLE', "Usuario inhabilitado (ID: $userId)", 'users', $userId);
                 echo json_encode(['success' => true]);
             } else {
                 echo json_encode(['success' => false, 'message' => 'Error']);
@@ -321,9 +333,37 @@ class UserController
 
             $userId = htmlspecialchars(trim($_POST['userId']));
             if ($this->userModel->enableUser($userId)) {
+                AuditLog::log('ENABLE', "Usuario habilitado (ID: $userId)", 'users', $userId);
                 echo json_encode(['success' => true]);
             } else {
                 echo json_encode(['success' => false, 'message' => 'Error']);
+            }
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Datos incompletos']);
+        }
+    }
+
+    public function deleteUser()
+    {
+        header('Content-Type: application/json');
+        
+        if (!isAdmin()) {
+            echo json_encode(['success' => false, 'message' => 'No autorizado']);
+            return;
+        }
+
+        if (isset($_POST['userId']) && isset($_POST['adminPassword'])) {
+            if (!$this->verifyAdminPassword($_POST['adminPassword'])) {
+                echo json_encode(['success' => false, 'message' => 'Contraseña incorrecta']);
+                return;
+            }
+
+            $userId = htmlspecialchars(trim($_POST['userId']));
+            if ($this->userModel->deleteUser($userId)) {
+                AuditLog::log('DELETE', "Usuario eliminado de la base de datos (ID: $userId)", 'users', $userId);
+                echo json_encode(['success' => true]);
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Error al eliminar. Posiblemente existan facturas ligadas a este usuario.']);
             }
         } else {
             echo json_encode(['success' => false, 'message' => 'Datos incompletos']);
@@ -350,8 +390,8 @@ class UserController
                 return;
             }
 
-            if (strlen($newPassword) < 16) {
-                flash('recover', 'La contraseña debe tener al menos 16 caracteres', 'alert alert-warning');
+            if (strlen($newPassword) < 8) {
+                flash('recover', 'La contraseña debe tener al menos 8 caracteres', 'alert alert-warning');
                 redirect('../view/recuperar.php');
                 return;
             }
@@ -436,6 +476,7 @@ if (isset($_GET['action'])) {
         case 'updatePassword': $UserController->updatePassword(); break;
         case 'disable': $UserController->disableUser(); break;
         case 'enable': $UserController->enableUser(); break;
+        case 'deleteUser': $UserController->deleteUser(); break;
         case 'recover': $UserController->recoverPassword(); break;
         case 'keepAlive': $UserController->keepAlive(); break;
         case 'getAll': $UserController->getUsers(); break;

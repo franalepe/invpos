@@ -824,11 +824,7 @@ $showBcvTicker = BCVRate::showTicker();
     <div class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <h4><i class="bi bi-car-front"></i> INVPOS</h4>
-            <?php 
-            $moduloActual = isset($_SESSION['modulo']) ? $_SESSION['modulo'] : 'ventas';
-            $moduloNombre = $moduloActual === 'inventario' ? 'Inventario' : 'Ventas';
-            ?>
-            <small><?php echo $moduloNombre; ?></small>
+            <small>Inventario & Ventas</small>
         </div>
 
         <ul class="sidebar-menu">
@@ -839,8 +835,7 @@ $showBcvTicker = BCVRate::showTicker();
                 </a>
             </li>
 
-            <?php if ($moduloActual === 'inventario'): ?>
-            <!-- MENÚ INVENTARIO -->
+            <!-- INVENTARIO -->
             <li class="mt-3">
                 <div class="px-3 mb-2">
                     <small class="text-white-50">INVENTARIO</small>
@@ -865,22 +860,7 @@ $showBcvTicker = BCVRate::showTicker();
                 </a>
             </li>
 
-            <?php if (isset($_SESSION['isAdmin']) && $_SESSION['isAdmin'] == 1): ?>
-            <li class="mt-3">
-                <div class="px-3 mb-2">
-                    <small class="text-white-50">ADMINISTRACIÓN</small>
-                </div>
-            </li>
-            <li>
-                <a href="usuarios.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'usuarios.php' ? 'active' : ''; ?>">
-                    <i class="bi bi-person-gear"></i>
-                    <span>Usuarios</span>
-                </a>
-            </li>
-            <?php endif; ?>
-
-            <?php else: ?>
-            <!-- MENÚ VENTAS -->
+            <!-- VENTAS -->
             <li class="mt-3">
                 <div class="px-3 mb-2">
                     <small class="text-white-50">VENTAS</small>
@@ -905,6 +885,7 @@ $showBcvTicker = BCVRate::showTicker();
                 </a>
             </li>
 
+            <!-- ADMINISTRACIÓN (solo admin) -->
             <?php if (isset($_SESSION['isAdmin']) && $_SESSION['isAdmin'] == 1): ?>
             <li class="mt-3">
                 <div class="px-3 mb-2">
@@ -923,7 +904,12 @@ $showBcvTicker = BCVRate::showTicker();
                     <span>Configuración</span>
                 </a>
             </li>
-            <?php endif; ?>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#modalAuditLog" class="text-warning">
+                    <i class="bi bi-shield-lock"></i>
+                    <span>Audit Log</span>
+                </a>
+            </li>
             <?php endif; ?>
         </ul>
     </div>

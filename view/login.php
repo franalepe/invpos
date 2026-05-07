@@ -355,23 +355,7 @@ $showBcvTicker = BCVRate::showTicker();
                     <span class="logo-text">INVPOS</span>
                 </div>
                 <h1>Iniciar Sesión</h1>
-                
-                <!-- Selector de Módulo -->
-                <div class="module-selector" style="display: flex; gap: 15px; margin: 20px 0; justify-content: center;">
-                    <div class="module-option" id="modInventario" onclick="selectModule('inventario')" 
-                         style="flex: 1; padding: 15px 10px; border-radius: 12px; cursor: pointer; text-align: center; 
-                                border: 2px solid #ddd; background: var(--input-bg); transition: all 0.3s;">
-                        <i class='bx bx-cabinet' style="font-size: 32px; display: block; margin-bottom: 5px;"></i>
-                        <span style="font-size: 12px; font-weight: 600;">Inventario</span>
-                    </div>
-                    <div class="module-option" id="modVentas" onclick="selectModule('ventas')" 
-                         style="flex: 1; padding: 15px 10px; border-radius: 12px; cursor: pointer; text-align: center;
-                                border: 2px solid #ddd; background: var(--input-bg); transition: all 0.3s;">
-                        <i class='bx bx-cart' style="font-size: 32px; display: block; margin-bottom: 5px;"></i>
-                        <span style="font-size: 12px; font-weight: 600;">Ventas</span>
-                    </div>
-                </div>
-                <input type="hidden" name="modulo" id="moduloInput" value="ventas">
+                <p>Inventario & Ventas</p>
                 
                 <div class="input-box">
                     <input type="text" name="username" placeholder="Usuario" required autofocus>
@@ -412,7 +396,7 @@ $showBcvTicker = BCVRate::showTicker();
         <div class="toggle-box">
             <div class="toggle-panel toggle-left">
                 <h1>¡Bienvenido!</h1>
-                <p>Sistema de Inventario y Registro de Compras para repuestos de auto</p>
+                <p>Sistema Integrado de Inventario y Ventas para repuestos de auto</p>
                 <button class="btn-outline register-btn">Información</button>
             </div>
             <div class="toggle-panel toggle-right">
@@ -459,35 +443,7 @@ $showBcvTicker = BCVRate::showTicker();
                 document.querySelector('.container').style.opacity = '1';
                 document.querySelector('.container').style.transform = 'scale(1)';
             }, 100);
-            
-            // Inicializar selector de módulo (Ventas por defecto)
-            selectModule('ventas');
         });
-
-        // Función para seleccionar módulo
-        function selectModule(modulo) {
-            document.getElementById('moduloInput').value = modulo;
-            
-            // Resetear estilos
-            document.getElementById('modInventario').style.border = '2px solid #ddd';
-            document.getElementById('modInventario').style.background = 'var(--input-bg)';
-            document.getElementById('modInventario').querySelector('i').style.color = 'var(--text-muted)';
-            
-            document.getElementById('modVentas').style.border = '2px solid #ddd';
-            document.getElementById('modVentas').style.background = 'var(--input-bg)';
-            document.getElementById('modVentas').querySelector('i').style.color = 'var(--text-muted)';
-            
-            // Marcar seleccionado
-            if (modulo === 'inventario') {
-                document.getElementById('modInventario').style.border = '2px solid #FF8C00';
-                document.getElementById('modInventario').style.background = 'rgba(255, 140, 0, 0.1)';
-                document.getElementById('modInventario').querySelector('i').style.color = '#FF8C00';
-            } else {
-                document.getElementById('modVentas').style.border = '2px solid #FF8C00';
-                document.getElementById('modVentas').style.background = 'rgba(255, 140, 0, 0.1)';
-                document.getElementById('modVentas').querySelector('i').style.color = '#FF8C00';
-            }
-        }
     </script>
 </body>
 </html>

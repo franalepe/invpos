@@ -66,12 +66,9 @@ include __DIR__ . '/templates/header.php';
             <div class="card-body">
                 <h5 class="card-title mb-3"><i class="bi bi-lightning-fill"></i> Acciones Rápidas</h5>
                 <div class="d-flex gap-2 flex-wrap">
-                    <?php $moduloActual = isset($_SESSION['modulo']) ? $_SESSION['modulo'] : 'ventas'; ?>
-                    
-                    <?php if ($moduloActual === 'inventario'): ?>
-                    <!-- Acciones para Inventario -->
+                    <!-- Inventario -->
                     <a href="productos.php" class="btn btn-gradient">
-                        <i class="bi bi-box-seam"></i> Gestionar Productos
+                        <i class="bi bi-box-seam"></i> Productos
                     </a>
                     <a href="categorias.php" class="btn btn-outline-primary">
                         <i class="bi bi-tags"></i> Categorías
@@ -79,17 +76,21 @@ include __DIR__ . '/templates/header.php';
                     <a href="marcas.php" class="btn btn-outline-success">
                         <i class="bi bi-award"></i> Marcas
                     </a>
-                    <?php else: ?>
-                    <!-- Acciones para Ventas -->
+                    <!-- Ventas -->
                     <a href="nueva_venta.php" class="btn btn-gradient">
                         <i class="bi bi-cart-plus"></i> Nueva Venta
                     </a>
                     <a href="facturas.php" class="btn btn-outline-primary">
-                        <i class="bi bi-receipt"></i> Ver Notas de Venta
+                        <i class="bi bi-receipt"></i> Notas de Venta
                     </a>
                     <a href="clientes.php" class="btn btn-outline-success">
-                        <i class="bi bi-person-plus"></i> Gestionar Clientes
+                        <i class="bi bi-person-plus"></i> Clientes
                     </a>
+                    <!-- Admin solo -->
+                    <?php if (isset($_SESSION['isAdmin']) && $_SESSION['isAdmin'] == 1): ?>
+                    <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#modalAuditLog">
+                        <i class="bi bi-shield-lock"></i> Audit Log
+                    </button>
                     <?php endif; ?>
                 </div>
             </div>
@@ -102,7 +103,10 @@ include __DIR__ . '/templates/header.php';
     <div class="col-md-8">
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title mb-3"><i class="bi bi-clock-history"></i> Actividad Reciente</h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0"><i class="bi bi-clock-history"></i> Actividad Reciente</h5>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalHistorial">Ver Todo</button>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-hover" id="recent-activity">
                         <thead>
@@ -153,6 +157,70 @@ include __DIR__ . '/templates/header.php';
                 <p class="small mb-2"><strong>Usuario:</strong> <?php echo $_SESSION['userName']; ?></p>
                 <p class="small mb-2"><strong>Rol:</strong> <?php echo $_SESSION['isAdmin'] == 1 ? 'Administrador' : 'Usuario'; ?></p>
                 <p class="small mb-0"><strong>Última sesión:</strong> Ahora</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Historial Avanzado -->
+<div class="modal fade" id="modalHistorial" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-clock-history"></i> Historial Avanzado de Inventario y Ventas</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control form-control-sm" id="searchHistorialModal" placeholder="Buscar por producto, acción o usuario...">
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <?php if (isset($_SESSION['isAdmin']) && $_SESSION['isAdmin'] == 1): ?>
+                        <button class="btn btn-sm btn-outline-danger" id="btnClearHistorial">
+                            <i class="bi bi-trash"></i> Limpiar Historial
+                        </button>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover table-bordered" id="tableHistorialModal">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Producto / Referencia</th>
+                                <th>Acción</th>
+                                <th>Usuario</th>
+                                <th>Cantidades</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="5" class="text-center"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmar Limpieza de Historial -->
+<div class="modal fade" id="modalConfirmDeleteHistorial" tabindex="-1" style="z-index: 1060;">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> Confirmar</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                ¿Estás seguro de limpiar todo el historial de inventario y ventas? Esto no se puede deshacer.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmDeleteHistorialAction">Sí, limpiar</button>
             </div>
         </div>
     </div>
@@ -254,6 +322,72 @@ include __DIR__ . '/templates/header.php';
                 $('#recent-activity tbody').html('<tr><td colspan="5" class="text-center text-muted"><i class="bi bi-inbox"></i> Sin actividad reciente</td></tr>');
             });
         }
+
+        // Logic for Historial Avanzado Modal
+        $('#modalHistorial').on('show.bs.modal', function () {
+            loadHistorialModal();
+        });
+
+        function loadHistorialModal() {
+            let tbody = $('#tableHistorialModal tbody');
+            tbody.html('<tr><td colspan="5" class="text-center"><div class="spinner-border text-primary" role="status"></div></td></tr>');
+            
+            $.get('../controller/historial.php?action=getRecent&limit=200', function(response) {
+                if (response.success && response.historial && response.historial.length > 0) {
+                    let html = '';
+                    response.historial.forEach(function(item) {
+                        let date = new Date(item.fecha).toLocaleString('es-VE');
+                        let actionHtml = '';
+                        if (item.stock_up) actionHtml = '<span class="badge bg-success"><i class="bi bi-arrow-up-circle"></i> ' + item.nota + '</span>';
+                        else if (item.stock_down) actionHtml = '<span class="badge bg-danger"><i class="bi bi-arrow-down-circle"></i> ' + item.nota + '</span>';
+                        else actionHtml = '<span class="badge bg-primary">' + item.nota + '</span>';
+
+                        let stockHtml = '';
+                        if (item.stock_up) stockHtml = '<span class="text-success">+' + item.stock_up + '</span>';
+                        if (item.stock_down) stockHtml = '<span class="text-danger">-' + item.stock_down + '</span>';
+
+                        html += `<tr>
+                            <td><small>${date}</small></td>
+                            <td><strong>${item.nombre_producto || '-'}</strong> <br><small class="text-muted">Ref: ${item.referencia}</small></td>
+                            <td>${actionHtml}</td>
+                            <td>${item.user_name || '-'}</td>
+                            <td><strong>${stockHtml}</strong></td>
+                        </tr>`;
+                    });
+                    tbody.html(html);
+                } else {
+                    tbody.html('<tr><td colspan="5" class="text-center text-muted">No hay historial disponible</td></tr>');
+                }
+            });
+        }
+
+        $('#searchHistorialModal').on('keyup', function() {
+            let query = $(this).val().toLowerCase();
+            $('#tableHistorialModal tbody tr').each(function() {
+                if ($(this).find('td').length === 1) return;
+                let text = $(this).text().toLowerCase();
+                $(this).toggle(text.indexOf(query) > -1);
+            });
+        });
+
+        $('#btnClearHistorial').on('click', function() {
+            $('#modalConfirmDeleteHistorial').modal('show');
+        });
+
+        $('#btnConfirmDeleteHistorialAction').on('click', function() {
+            $.post('../controller/historial.php?action=clear', function(response) {
+                $('#modalConfirmDeleteHistorial').modal('hide');
+                if (response.success) {
+                    $('#tableHistorialModal tbody').html('<tr><td colspan="5" class="text-center text-success"><i class="bi bi-check-circle"></i> Historial limpiado correctamente</td></tr>');
+                    setTimeout(function() {
+                        loadHistorialModal();
+                        loadDashboardData();
+                    }, 1500);
+                } else {
+                    $('#tableHistorialModal tbody').prepend('<tr><td colspan="5"><div class="alert alert-danger mb-0">Error al limpiar el historial.</div></td></tr>');
+                }
+            });
+        });
     });
 </script>
 

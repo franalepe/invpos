@@ -93,6 +93,13 @@ class User
         return $this->db->execute();
     }
 
+    public function deleteUser($userId)
+    {
+        $this->db->query('DELETE FROM users WHERE userId = :userId');
+        $this->db->bind(':userId', $userId);
+        return $this->db->execute();
+    }
+
     public function updateLastLogin($userId)
     {
         $this->db->query('UPDATE users SET last_login = NOW(), failed_attempts = 0 WHERE userId = :userId');

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/../model/Item.php";
 require_once __DIR__ . "/../helpers/session_helper.php";
+require_once __DIR__ . "/../helpers/audit_log.php";
 
 class ItemController
 {
@@ -37,6 +38,19 @@ class ItemController
         if (empty($_POST['code']) || empty($_POST['name']) || empty($_POST['brand']) || empty($_POST['category']) || empty($_POST['price']) || empty($_POST['stock'])) {
             flash('add_item', 'Por favor, complete todos los campos', 'alert alert-warning');
             redirect('../view/dashboard.php');
+            return;
+        }
+
+        if (strlen($_POST['code']) > 50 || strlen($_POST['name']) > 100) {
+            flash('add_item', 'El código o el nombre exceden la longitud máxima permitida', 'alert alert-warning');
+            redirect('../view/dashboard.php');
+            return;
+        }
+
+        if (!is_numeric($_POST['price']) || $_POST['price'] < 0 || !is_numeric($_POST['stock']) || $_POST['stock'] < 0) {
+            flash('add_item', 'El precio y el stock deben ser valores numéricos positivos', 'alert alert-warning');
+            redirect('../view/dashboard.php');
+            return;
         }
 
         // Preparar data
@@ -64,6 +78,7 @@ class ItemController
             ];
             $this->itemModel->addToHistory($historyData);
 
+            AuditLog::log('CREATE', "Producto agregado: " . $_POST['name'] . " (Código: " . $_POST['code'] . ")", 'items', $itemId);
             flash('add_item', 'Item añadido correctamente', 'alert alert-success');
             redirect('../view/dashboard.php#add-product');
         } else {
@@ -77,6 +92,7 @@ class ItemController
         $result = $this->itemModel->updateItem($data);
         if (isset($result) && is_array($result) && array_key_exists('success', $result)) {
             if ($result['success']) {
+                AuditLog::log('UPDATE', "Producto actualizado (ID: " . $data['id'] . ")", 'items', $data['id']);
                 flash('edit_item', 'Item modificado correctamente', 'alert alert-success');
                 redirect('../view/dashboard.php#add-product');
             } else {
@@ -93,6 +109,7 @@ class ItemController
     {
         $result = $this->itemModel->deleteItem($id);
         if ($result) {
+            AuditLog::log('DELETE', "Producto eliminado (ID: $id)", 'items', $id);
             flash('delete_item', 'Item eliminado correctamente', 'alert alert-success');
         } else {
             flash('delete_item', 'Error al eliminar el item', 'alert alert-danger');
@@ -127,6 +144,7 @@ class ItemController
             ];
             $this->itemModel->addToHistory($historyData);
 
+            AuditLog::log('STOCK_UP', "Stock aumentado en $quantity (Producto ID: $id)", 'items', $id);
             flash('stock_message', 'Stock aumentado correctamente', 'alert alert-success');
         } else {
             flash('stock_message', 'Error al aumentar el stock', 'alert alert-danger');
@@ -156,6 +174,7 @@ class ItemController
             ];
             $this->itemModel->addToHistory($historyData);
 
+            AuditLog::log('STOCK_DOWN', "Stock disminuido en $quantity (Producto ID: $id)", 'items', $id);
             flash('stock_message', 'Stock disminuido correctamente', 'alert alert-success');
         } else {
             flash('stock_message', 'Error al disminuir el stock o cantidad insuficiente', 'alert alert-danger');

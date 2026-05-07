@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/../model/Cliente.php";
 require_once __DIR__ . "/../helpers/session_helper.php";
+require_once __DIR__ . "/../helpers/audit_log.php";
 
 class ClienteController
 {
@@ -40,10 +41,26 @@ class ClienteController
                 redirect('../view/clientes.php');
                 return;
             }
+            if (strlen($data['nombre']) > 255 || strlen($data['documento']) > 50 || strlen($data['telefono']) > 50 || strlen($data['email']) > 100) {
+                flash('cliente', 'Alguno de los campos excede la longitud permitida', 'alert alert-warning');
+                redirect('../view/clientes.php');
+                return;
+            }
+            if (!empty($data['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+                flash('cliente', 'El formato del correo electrónico es inválido', 'alert alert-warning');
+                redirect('../view/clientes.php');
+                return;
+            }
+            if (!empty($data['documento']) && !preg_match('/^[a-zA-Z0-9\-]+$/', $data['documento'])) {
+                flash('cliente', 'El documento contiene caracteres no válidos', 'alert alert-warning');
+                redirect('../view/clientes.php');
+                return;
+            }
 
             // Agregar cliente
             $clienteId = $this->clienteModel->addCliente($data);
             if ($clienteId) {
+                AuditLog::log('CREATE', "Cliente agregado: " . $data['nombre'], 'clientes', $clienteId);
                 flash('cliente', 'Cliente agregado correctamente', 'alert alert-success');
                 redirect('../view/clientes.php');
             } else {
@@ -73,9 +90,25 @@ class ClienteController
                 redirect('../view/clientes.php');
                 return;
             }
+            if (strlen($data['nombre']) > 255 || strlen($data['documento']) > 50 || strlen($data['telefono']) > 50 || strlen($data['email']) > 100) {
+                flash('cliente', 'Alguno de los campos excede la longitud permitida', 'alert alert-warning');
+                redirect('../view/clientes.php');
+                return;
+            }
+            if (!empty($data['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+                flash('cliente', 'El formato del correo electrónico es inválido', 'alert alert-warning');
+                redirect('../view/clientes.php');
+                return;
+            }
+            if (!empty($data['documento']) && !preg_match('/^[a-zA-Z0-9\-]+$/', $data['documento'])) {
+                flash('cliente', 'El documento contiene caracteres no válidos', 'alert alert-warning');
+                redirect('../view/clientes.php');
+                return;
+            }
 
             // Actualizar cliente
             if ($this->clienteModel->updateCliente($data)) {
+                AuditLog::log('UPDATE', "Cliente actualizado: " . $data['nombre'], 'clientes', $data['id_cliente']);
                 flash('cliente', 'Cliente actualizado correctamente', 'alert alert-success');
                 redirect('../view/clientes.php');
             } else {
@@ -91,6 +124,7 @@ class ClienteController
             $id = htmlspecialchars(trim($_GET['id']));
 
             if ($this->clienteModel->deleteCliente($id)) {
+                AuditLog::log('DELETE', "Cliente eliminado (ID: $id)", 'clientes', $id);
                 flash('cliente', 'Cliente eliminado correctamente', 'alert alert-success');
             } else {
                 flash('cliente', 'Error al eliminar cliente', 'alert alert-danger');

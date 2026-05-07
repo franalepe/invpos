@@ -38,6 +38,11 @@ class CategoryController
                 redirect('../view/categorias.php');
                 return;
             }
+            if (strlen($data['nombre_categoria']) > 255 || strlen($data['descripcion_categoria']) > 255) {
+                flash('category', 'El texto excede el límite de caracteres (255)', 'alert alert-warning');
+                redirect('../view/categorias.php');
+                return;
+            }
 
             // Agregar categoría
             if ($this->categoryModel->addCategory($data)) {
@@ -63,6 +68,11 @@ class CategoryController
             // Validar
             if (empty($data['id_categoria']) || empty($data['nombre_categoria'])) {
                 flash('category', 'Datos incompletos', 'alert alert-warning');
+                redirect('../view/categorias.php');
+                return;
+            }
+            if (strlen($data['nombre_categoria']) > 255 || strlen($data['descripcion_categoria']) > 255) {
+                flash('category', 'El texto excede el límite de caracteres (255)', 'alert alert-warning');
                 redirect('../view/categorias.php');
                 return;
             }

@@ -27,7 +27,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $configModel->setConfig('empresa_telefono', trim($_POST['empresa_telefono']), 'Teléfono de la empresa');
         $configModel->setConfig('empresa_email', trim($_POST['empresa_email']), 'Email de la empresa');
         $configModel->setConfig('impuesto_iva', trim($_POST['impuesto_iva']), 'Porcentaje de IVA');
-        $configModel->setConfig('stock_minimo_alerta', trim($_POST['stock_minimo_alerta']), 'Stock mínimo para alertas');
+        $stockMinimoInput = trim($_POST['stock_minimo_alerta'] ?? '5');
+        if (!is_numeric($stockMinimoInput) || intval($stockMinimoInput) < 0 || intval($stockMinimoInput) > 9999) {
+            flash('config', 'El stock mínimo debe ser un número válido entre 0 y 9999.', 'alert alert-danger');
+            header('Location: configuracion.php');
+            exit();
+        }
+        $configModel->setConfig('stock_minimo_alerta', intval($stockMinimoInput), 'Stock mínimo para alertas');
         flash('config', 'Configuración de empresa guardada correctamente', 'alert alert-success');
     } elseif ($formType === 'bcv') {
         $internetEnabled = isset($_POST['bcv_internet_enabled']);
@@ -120,8 +126,8 @@ include __DIR__ . '/templates/header.php';
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Stock Mínimo Alerta</label>
-                            <input type="number" class="form-control" name="stock_minimo_alerta" min="0"
-                                value="<?php echo htmlspecialchars($stockMinimo); ?>">
+                            <input type="number" class="form-control" name="stock_minimo_alerta" min="0" max="9999" required
+                                value="<?php echo htmlspecialchars($stockMinimo); ?>" oninput="this.value = Math.abs(this.value)">
                         </div>
                     </div>
 

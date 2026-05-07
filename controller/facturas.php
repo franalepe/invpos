@@ -4,6 +4,7 @@ require_once __DIR__ . "/../model/Carrito.php";
 require_once __DIR__ . "/../model/Configuracion.php";
 require_once __DIR__ . "/../helpers/session_helper.php";
 require_once __DIR__ . "/../helpers/format_helper.php";
+require_once __DIR__ . "/../helpers/audit_log.php";
 
 class FacturaController
 {
@@ -109,6 +110,7 @@ class FacturaController
                     $clienteModel->addCliente($clienteData);
                 }
 
+                AuditLog::log('SALE', "Nota de venta creada exitosamente: NV-" . $result['numero_factura'] . " por $" . number_format($totales['total'], 2), 'facturas', $result['id_factura']);
                 flash('venta', 'Nota de venta creada exitosamente: NV-' . $result['numero_factura'], 'alert alert-success');
                 // Redirigir a vista previa integrada
                 redirect('../view/nueva_venta.php?nota_id=' . $result['id_factura']);
@@ -189,6 +191,7 @@ class FacturaController
             $result = $this->facturaModel->anularFactura($facturaId, $motivo, getUserName());
 
             if ($result['success']) {
+                AuditLog::log('CANCEL_SALE', "Nota de venta anulada (ID: $facturaId). Motivo: $motivo", 'facturas', $facturaId);
                 flash('factura', 'Factura anulada exitosamente', 'alert alert-success');
                 redirect('../view/facturas.php');
             } else {

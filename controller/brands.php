@@ -33,17 +33,22 @@ class BrandController
             // Validar
             if (empty($data['name_brand'])) {
                 flash('brand', 'El nombre de la marca es obligatorio', 'alert alert-warning');
-                redirect('../view/brands.php');
+                redirect('../view/marcas.php');
+                return;
+            }
+            if (strlen($data['name_brand']) > 255 || strlen($data['description_brand']) > 255) {
+                flash('brand', 'El texto excede el límite de caracteres (255)', 'alert alert-warning');
+                redirect('../view/marcas.php');
                 return;
             }
 
             // Agregar marca
             if ($this->brandModel->addBrand($data)) {
                 flash('brand', 'Marca agregada correctamente', 'alert alert-success');
-                redirect('../view/brands.php');
+                redirect('../view/marcas.php');
             } else {
                 flash('brand', 'Error al agregar marca', 'alert alert-danger');
-                redirect('../view/brands.php');
+                redirect('../view/marcas.php');
             }
         }
     }
@@ -61,17 +66,22 @@ class BrandController
             // Validar
             if (empty($data['id_brand']) || empty($data['name_brand'])) {
                 flash('brand', 'Datos incompletos', 'alert alert-warning');
-                redirect('../view/brands.php');
+                redirect('../view/marcas.php');
+                return;
+            }
+            if (strlen($data['name_brand']) > 255 || strlen($data['description_brand']) > 255) {
+                flash('brand', 'El texto excede el límite de caracteres (255)', 'alert alert-warning');
+                redirect('../view/marcas.php');
                 return;
             }
 
             // Actualizar marca
             if ($this->brandModel->updateBrand($data)) {
                 flash('brand', 'Marca actualizada correctamente', 'alert alert-success');
-                redirect('../view/brands.php');
+                redirect('../view/marcas.php');
             } else {
                 flash('brand', 'Error al actualizar marca', 'alert alert-danger');
-                redirect('../view/brands.php');
+                redirect('../view/marcas.php');
             }
         }
     }
@@ -86,7 +96,7 @@ class BrandController
             } else {
                 flash('brand', 'Error al eliminar marca', 'alert alert-danger');
             }
-            redirect('../view/brands.php');
+            redirect('../view/marcas.php');
         }
     }
 }
@@ -117,6 +127,6 @@ if (isset($_GET['action'])) {
             }
             break;
         default:
-            redirect('../view/brands.php');
+            redirect('../view/marcas.php');
     }
 }

@@ -134,20 +134,13 @@ include __DIR__ . '/templates/header.php';
     $(document).ready(function() {
         loadClientes();
 
-        let searchTimeout;
         $('#searchCliente').on('keyup', function() {
-            clearTimeout(searchTimeout);
-            let query = $(this).val();
-
-            searchTimeout = setTimeout(function() {
-                if (query.length > 0) {
-                    $.get(`../controller/clientes.php?action=search&search=${query}`, function(data) {
-                        displayClientes(data);
-                    });
-                } else {
-                    loadClientes();
-                }
-            }, 300);
+            let query = $(this).val().toLowerCase();
+            $('#tableClientes tbody tr').each(function() {
+                if ($(this).find('td').length === 1) return; // ignorar tr de "Cargando..."
+                let text = $(this).text().toLowerCase();
+                $(this).toggle(text.indexOf(query) > -1);
+            });
         });
     });
 

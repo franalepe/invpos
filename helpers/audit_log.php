@@ -100,6 +100,21 @@ class AuditLog
         return $db->resultSet();
     }
 
+    /**
+     * Limpia la bitácora
+     * @param string $type 'all' o 'old'
+     */
+    public static function clearLogs($type = 'all')
+    {
+        $db = self::getDb();
+        if ($type === 'old') {
+            $db->query('DELETE FROM audit_log WHERE created_at < DATE_SUB(NOW(), INTERVAL 30 DAY)');
+        } else {
+            $db->query('TRUNCATE TABLE audit_log');
+        }
+        return $db->execute();
+    }
+
     // Métodos de conveniencia para acciones comunes
     public static function loginSuccess($userId, $userName)
     {

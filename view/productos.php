@@ -166,7 +166,7 @@ flash('stock_message'); ?>
                     data.forEach(function(item) {
                         let stockClass = item.STOCK < 10 ? 'text-danger' : (item.STOCK < 20 ? 'text-warning' : 'text-success');
                         html += `
-                        <tr>
+                        <tr data-category="${item.CATEGORY}" data-brand="${item.BRAND}">
                             <td>${item.CODE}</td>
                             <td>${item.NAME}</td>
                             <td>${item.name_brand}</td>
@@ -194,6 +194,31 @@ flash('stock_message'); ?>
                     });
                 }
                 $('#tableProductos tbody').html(html);
+                filterTable(); // Aplicar filtros actuales si los hay
+            });
+        }
+
+        // Eventos para filtros
+        $('#searchProduct').on('keyup', filterTable);
+        $('#filterCategory, #filterBrand').on('change', filterTable);
+
+        function filterTable() {
+            let search = $('#searchProduct').val().toLowerCase();
+            let category = $('#filterCategory').val();
+            let brand = $('#filterBrand').val();
+
+            $('#tableProductos tbody tr').each(function() {
+                if ($(this).find('td').length === 1) return; // Ignorar fila de "No hay productos"
+                
+                let text = $(this).text().toLowerCase();
+                let itemCategory = $(this).data('category') ? $(this).data('category').toString() : '';
+                let itemBrand = $(this).data('brand') ? $(this).data('brand').toString() : '';
+
+                let matchSearch = search === '' || text.indexOf(search) > -1;
+                let matchCategory = category === '' || itemCategory === category;
+                let matchBrand = brand === '' || itemBrand === brand;
+
+                $(this).toggle(matchSearch && matchCategory && matchBrand);
             });
         }
 

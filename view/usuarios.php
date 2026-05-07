@@ -75,18 +75,18 @@ include __DIR__ . '/templates/header.php';
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Nombre Completo *</label>
-                        <input type="text" class="form-control" name="userName" required>
+                        <input type="text" class="form-control" name="userName" required maxlength="100">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Usuario (login) *</label>
-                        <input type="text" class="form-control" name="userUid" required>
-                        <small class="text-muted">Este será el nombre para iniciar sesión</small>
+                        <input type="text" class="form-control" name="userUid" required maxlength="50" pattern="[a-zA-Z0-9_.-]+">
+                        <small class="text-muted">Sin espacios. Letras, números, guiones y puntos.</small>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Contraseña *</label>
-                        <input type="password" class="form-control" name="userPwd" required minlength="16">
+                        <input type="password" class="form-control" name="userPwd" required minlength="8">
                     </div>
 
                     <div class="mb-3">
@@ -135,7 +135,7 @@ include __DIR__ . '/templates/header.php';
                     
                     <div class="mb-3">
                         <label class="form-label">Nombre Completo *</label>
-                        <input type="text" class="form-control" name="userName" id="editUserName" required>
+                        <input type="text" class="form-control" name="userName" id="editUserName" required maxlength="100">
                     </div>
 
                     <div class="mb-3">
@@ -185,12 +185,12 @@ include __DIR__ . '/templates/header.php';
                     
                     <div class="mb-3">
                         <label class="form-label">Nueva Contraseña *</label>
-                        <input type="password" class="form-control" name="newPassword" required minlength="16">
+                        <input type="password" class="form-control" name="newPassword" required minlength="8">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Confirmar Nueva Contraseña *</label>
-                        <input type="password" class="form-control" name="confirmPassword" required minlength="16">
+                        <input type="password" class="form-control" name="confirmPassword" required minlength="8">
                     </div>
 
                     <hr>
@@ -344,6 +344,9 @@ include __DIR__ . '/templates/header.php';
                             <button class="btn btn-outline-success btn-sm" onclick="confirmarAccion(${user.userId}, 'enable', '${user.userName}')" title="Activar">
                                 <i class="bi bi-person-check"></i>
                             </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="confirmarAccion(${user.userId}, 'deleteUser', '${user.userName}')" title="Eliminar definitivamente">
+                                <i class="bi bi-trash"></i>
+                            </button>
                         `;
                     }
                 } else {
@@ -389,9 +392,10 @@ include __DIR__ . '/templates/header.php';
     function confirmarAccion(userId, action, userName) {
         $('#confirmarUserId').val(userId);
         $('#confirmarAccion').val(action);
-        let mensaje = action === 'disable' 
-            ? `¿Estás seguro de <strong>desactivar</strong> al usuario <strong>${userName}</strong>?`
-            : `¿Estás seguro de <strong>activar</strong> al usuario <strong>${userName}</strong>?`;
+        let mensaje = '';
+        if (action === 'disable') mensaje = `¿Estás seguro de <strong>desactivar</strong> al usuario <strong>${userName}</strong>?`;
+        else if (action === 'enable') mensaje = `¿Estás seguro de <strong>activar</strong> al usuario <strong>${userName}</strong>?`;
+        else if (action === 'deleteUser') mensaje = `¿Estás seguro de <strong>ELIMINAR DEFINITIVAMENTE</strong> al usuario <strong>${userName}</strong> de la base de datos? <strong class="text-danger">¡Esto no se puede deshacer!</strong>`;
         $('#confirmarMensaje').html(mensaje);
         new bootstrap.Modal(document.getElementById('modalConfirmarAccion')).show();
     }

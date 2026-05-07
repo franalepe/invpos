@@ -14,9 +14,10 @@ class HistorialController
     public function getRecent($limit = 10)
     {
         $this->db->query('
-            SELECT h.*, i.NAME as nombre_producto 
+            SELECT h.*, i.NAME as nombre_producto, u.userName as user_name
             FROM historial h
             LEFT JOIN items i ON h.id_producto = i.ID
+            LEFT JOIN users u ON h.user_id = u.userId
             ORDER BY h.fecha DESC
             LIMIT :limit
         ');
@@ -35,6 +36,23 @@ class HistorialController
             'historial' => $result
         ]);
     }
+
+    public function clear()
+    {
+        header('Content-Type: application/json');
+        if (!isAdmin()) {
+            echo json_encode(['success' => false, 'message' => 'No autorizado']);
+            return;
+        }
+        $this->db->query('TRUNCATE TABLE historial');
+        if ($this->db->execute()) {
+            require_once __DIR__ . "/../helpers/audit_log.php";
+            AuditLog::log('CLEAR_LOGS', 'Limpieza del historial de actividad reciente', 'historial');
+            echo json_encode(['success' => true]);
+        } else {
+            echo json_encode(['success' => false]);
+        }
+    }
 }
 
 // Instanciar controlador
@@ -46,6 +64,9 @@ if (isset($_GET['action'])) {
         case 'getRecent':
             $limit = isset($_GET['limit']) ? intval($_GET['limit']) : 10;
             $historialController->getRecent($limit);
+            break;
+        case 'clear':
+            $historialController->clear();
             break;
         default:
             header('Content-Type: application/json');
