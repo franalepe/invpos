@@ -372,6 +372,241 @@ $showBcvTicker = BCVRate::showTicker();
             border-radius: 8px;
         }
 
+        /* ========== DARK MODE: Bootstrap overrides ========== */
+
+        /* Override Bootstrap 5 table CSS custom properties */
+        [data-theme="dark"] .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--text-color);
+            --bs-table-border-color: var(--border-color);
+            --bs-table-hover-bg: rgba(255, 140, 0, 0.08);
+            --bs-table-hover-color: var(--text-color);
+            --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+            --bs-table-striped-color: var(--text-color);
+            color: var(--text-color);
+        }
+
+        /* Table rows: hover, striped, contextual */
+        [data-theme="dark"] .table-hover > tbody > tr:hover > * {
+            background-color: rgba(255, 140, 0, 0.08) !important;
+            color: var(--text-color) !important;
+        }
+
+        [data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+            background-color: rgba(255, 255, 255, 0.03) !important;
+            color: var(--text-color) !important;
+        }
+
+        [data-theme="dark"] .table > thead {
+            border-bottom-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .table-light,
+        [data-theme="dark"] .table-light > th,
+        [data-theme="dark"] .table-light > td,
+        [data-theme="dark"] thead.table-light > tr > th {
+            --bs-table-bg: rgba(255, 255, 255, 0.05);
+            --bs-table-color: var(--text-color);
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            color: var(--text-color) !important;
+        }
+
+        [data-theme="dark"] .table-primary,
+        [data-theme="dark"] .table-primary > th,
+        [data-theme="dark"] .table-primary > td {
+            --bs-table-bg: rgba(255, 140, 0, 0.15);
+            --bs-table-color: var(--text-color);
+            background-color: rgba(255, 140, 0, 0.15) !important;
+            color: var(--text-color) !important;
+        }
+
+        [data-theme="dark"] .table-success,
+        [data-theme="dark"] .table-success > th,
+        [data-theme="dark"] .table-success > td {
+            --bs-table-bg: rgba(25, 135, 84, 0.15);
+            --bs-table-color: #38ef7d;
+            background-color: rgba(25, 135, 84, 0.15) !important;
+            color: #38ef7d !important;
+        }
+
+        [data-theme="dark"] .table-warning,
+        [data-theme="dark"] .table-warning > th,
+        [data-theme="dark"] .table-warning > td {
+            --bs-table-bg: rgba(255, 193, 7, 0.12);
+            --bs-table-color: #ffc107;
+            background-color: rgba(255, 193, 7, 0.12) !important;
+            color: #ffc107 !important;
+        }
+
+        [data-theme="dark"] .table-danger,
+        [data-theme="dark"] .table-danger > th,
+        [data-theme="dark"] .table-danger > td {
+            --bs-table-bg: rgba(220, 53, 69, 0.12);
+            --bs-table-color: #f5576c;
+            background-color: rgba(220, 53, 69, 0.12) !important;
+            color: #f5576c !important;
+        }
+
+        [data-theme="dark"] .table > :not(caption) > * > * {
+            border-bottom-color: var(--border-color);
+        }
+
+        /* List group items (search results, etc.) */
+        [data-theme="dark"] .list-group-item {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] .list-group-item-action:hover,
+        [data-theme="dark"] .list-group-item-action:focus {
+            background-color: rgba(255, 140, 0, 0.1);
+            color: var(--text-color);
+        }
+
+        /* Input group text */
+        [data-theme="dark"] .input-group-text {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        /* Form labels and check labels */
+        [data-theme="dark"] .form-label {
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] .form-check-label {
+            color: var(--text-color);
+        }
+
+        /* HR elements */
+        [data-theme="dark"] hr {
+            border-color: var(--border-color);
+            opacity: 0.4;
+        }
+
+        /* Card footer */
+        [data-theme="dark"] .card-footer {
+            background-color: var(--card-bg);
+            border-top-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        /* Hardcoded bg-white overrides */
+        [data-theme="dark"] .bg-white {
+            background-color: var(--card-bg) !important;
+            color: var(--text-color) !important;
+        }
+
+        /* text-muted override for dark mode readability */
+        [data-theme="dark"] .text-muted {
+            color: #b0b0b0 !important;
+        }
+
+        /* Alerts in dark mode */
+        [data-theme="dark"] .alert-success {
+            background-color: rgba(25, 135, 84, 0.15);
+            color: #75d4a0;
+        }
+
+        [data-theme="dark"] .alert-warning {
+            background-color: rgba(255, 193, 7, 0.12);
+            color: #ffe066;
+        }
+
+        [data-theme="dark"] .alert-danger {
+            background-color: rgba(220, 53, 69, 0.12);
+            color: #f5576c;
+        }
+
+        [data-theme="dark"] .alert-primary {
+            background-color: rgba(255, 140, 0, 0.12);
+            color: #FFB347;
+        }
+
+        [data-theme="dark"] .alert-info {
+            background-color: rgba(13, 202, 240, 0.1);
+            color: #6edff6;
+        }
+
+        /* Outline buttons in dark mode */
+        [data-theme="dark"] .btn-outline-secondary {
+            color: var(--text-muted);
+            border-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .btn-outline-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] .btn-outline-primary {
+            color: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        [data-theme="dark"] .btn-outline-success {
+            color: #38ef7d;
+            border-color: #38ef7d;
+        }
+
+        [data-theme="dark"] .btn-secondary {
+            background-color: #555;
+            border-color: #555;
+        }
+
+        /* Pagination */
+        [data-theme="dark"] .page-link {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] .page-item.active .page-link {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Disabled form elements */
+        [data-theme="dark"] .form-control:disabled,
+        [data-theme="dark"] .form-control[readonly],
+        [data-theme="dark"] .form-select:disabled {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        /* Form switch in dark mode */
+        [data-theme="dark"] .form-check-input {
+            background-color: var(--border-color);
+            border-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Breadcrumb */
+        [data-theme="dark"] .breadcrumb-item + .breadcrumb-item::before {
+            color: var(--text-muted);
+        }
+
+        /* Close button */
+        [data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+
+        /* Modal - ensure btn-close stays visible (already white) */
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        /* Spinner */
+        [data-theme="dark"] .spinner-border.text-primary {
+            color: var(--primary) !important;
+        }
+
         /* Ticker BCV */
         .bcv-ticker {
             background: linear-gradient(90deg, var(--primary-dark), var(--primary));
