@@ -14,7 +14,7 @@ class DB {
 
     public function __construct() {
         //información necesaria para establecer la conexión a la base de datos.
-        $dsn = 'mysql:host='.$this->host.';dbname='.$this->dbname;
+        $dsn = 'mysql:host='.$this->host.';dbname='.$this->dbname.';charset=utf8mb4';
         $options = array(
             PDO::ATTR_PERSISTENT => true,
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
