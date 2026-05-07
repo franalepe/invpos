@@ -27,7 +27,7 @@
     <div class="modal fade" id="modalAuditLog" tabindex="-1">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header bg-dark text-white">
+                <div class="modal-header text-white">
                     <h5 class="modal-title"><i class="bi bi-shield-lock"></i> Registro de Auditoría Avanzado</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -69,7 +69,7 @@
 
                     <div class="table-responsive">
                         <table class="table table-sm table-hover table-bordered" id="tableAuditLog">
-                            <thead class="table-dark">
+                            <thead>
                                 <tr>
                                     <th>Fecha y Hora</th>
                                     <th>Usuario</th>

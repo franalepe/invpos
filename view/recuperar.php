@@ -183,12 +183,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['checkUser'])) {
 
                 <div class="mb-3">
                     <label class="form-label">Nueva Contraseña</label>
-                    <input type="password" class="form-control" name="newPassword" placeholder="Mínimo 16 caracteres" required minlength="16">
+                    <input type="password" class="form-control" name="newPassword" placeholder="Mínimo 8 caracteres" required minlength="8">
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Confirmar Contraseña</label>
-                    <input type="password" class="form-control" name="confirmPassword" placeholder="Repite la contraseña" required minlength="16">
+                    <input type="password" class="form-control" name="confirmPassword" placeholder="Repite la contraseña" required minlength="8">
                 </div>
                 
                 <button type="submit" class="btn-primary-custom">

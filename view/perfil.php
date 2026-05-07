@@ -77,8 +77,8 @@ $user = $userModel->getUserById($_SESSION['userId']);
 
                     <div class="mb-3">
                         <label class="form-label">Nueva Contraseña</label>
-                        <input type="password" class="form-control" name="newPassword" required minlength="16">
-                        <small class="text-muted">Mínimo 16 caracteres</small>
+                        <input type="password" class="form-control" name="newPassword" required minlength="8">
+                        <small class="text-muted">Mínimo 8 caracteres</small>
                     </div>
 
                     <div class="mb-3">
