@@ -203,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['checkUser'])) {
     </div>
 
     <footer class="login-footer">
-        © 2025 INVPOS - Sistema Integrado de Inventario y Registro de Compras
+        © 2026 INVPOS - Sistema Integrado de Inventario y Registro de Compras
     </footer>
 
     <script>

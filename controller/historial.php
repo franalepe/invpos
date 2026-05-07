@@ -14,10 +14,9 @@ class HistorialController
     public function getRecent($limit = 10)
     {
         $this->db->query('
-            SELECT h.*, i.NAME as nombre_producto, u.userName as user_name
+            SELECT h.*, i.NAME as nombre_producto
             FROM historial h
             LEFT JOIN items i ON h.id_producto = i.ID
-            LEFT JOIN users u ON h.user_id = u.userId
             ORDER BY h.fecha DESC
             LIMIT :limit
         ');

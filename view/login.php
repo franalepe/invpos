@@ -418,7 +418,7 @@ $showBcvTicker = BCVRate::showTicker();
     </div>
 
     <footer class="login-footer">
-        <p class="mb-0">© 2025 INVPOS - Sistema Integrado de Inventario y Registro de Compras</p>
+        <p class="mb-0">© 2026 INVPOS - Sistema Integrado de Inventario y Registro de Compras</p>
     </footer>
 
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
