@@ -9,55 +9,53 @@ class Carrito
     private $itemModel;
     private $configModel;
 
-    public function __construct()
+    public function __construct(?DB $db = null)
     {
-        $this->db = new DB;
-        $this->itemModel = new Item;
-        $this->configModel = new Configuracion;
+        $this->db = $db ?? new DB();
+        $this->itemModel = new Item($this->db);
+        $this->configModel = new Configuracion($this->db);
 
-        // Inicializar carrito en sesión si no existe
-        if (!isset($_SESSION['carrito'])) {
+        if (!isset($_SESSION['carrito']) || !is_array($_SESSION['carrito'])) {
             $_SESSION['carrito'] = [];
         }
     }
 
-    // Agregar producto al carrito
     public function agregarProducto($productoId, $cantidad = 1)
     {
-        // Verificar que el producto existe y tiene stock
+        $productoId = (int)$productoId;
+        $cantidad = (int)$cantidad;
+
+        if ($productoId <= 0 || $cantidad <= 0) {
+            return ['success' => false, 'message' => 'Cantidad inválida'];
+        }
+
         $producto = $this->itemModel->getItemById($productoId);
         if (!$producto) {
             return ['success' => false, 'message' => 'Producto no encontrado'];
         }
 
-        // Verificar stock disponible
-        $cantidadActual = isset($_SESSION['carrito'][$productoId]) ? $_SESSION['carrito'][$productoId] : 0;
+        $cantidadActual = isset($_SESSION['carrito'][$productoId]) ? (int)$_SESSION['carrito'][$productoId] : 0;
         $cantidadTotal = $cantidadActual + $cantidad;
 
-        if ($cantidadTotal > $producto->STOCK) {
+        if ($cantidadTotal > (int)$producto->STOCK) {
             return ['success' => false, 'message' => 'Stock insuficiente'];
         }
 
-        // Agregar o actualizar cantidad
-        if (isset($_SESSION['carrito'][$productoId])) {
-            $_SESSION['carrito'][$productoId] += $cantidad;
-        } else {
-            $_SESSION['carrito'][$productoId] = $cantidad;
-        }
-
+        $_SESSION['carrito'][$productoId] = $cantidadTotal;
         return ['success' => true, 'message' => 'Producto agregado al carrito'];
     }
 
-    // Actualizar cantidad de producto
     public function actualizarCantidad($productoId, $cantidad)
     {
+        $productoId = (int)$productoId;
+        $cantidad = (int)$cantidad;
+
         if ($cantidad <= 0) {
             return $this->eliminarProducto($productoId);
         }
 
-        // Verificar stock disponible
         $producto = $this->itemModel->getItemById($productoId);
-        if (!$producto || $cantidad > $producto->STOCK) {
+        if (!$producto || $cantidad > (int)$producto->STOCK) {
             return ['success' => false, 'message' => 'Stock insuficiente'];
         }
 
@@ -65,23 +63,19 @@ class Carrito
         return ['success' => true, 'message' => 'Cantidad actualizada'];
     }
 
-    // Eliminar producto del carrito
     public function eliminarProducto($productoId)
     {
-        if (isset($_SESSION['carrito'][$productoId])) {
-            unset($_SESSION['carrito'][$productoId]);
-        }
+        $productoId = (int)$productoId;
+        unset($_SESSION['carrito'][$productoId]);
         return ['success' => true, 'message' => 'Producto eliminado'];
     }
 
-    // Limpiar todo el carrito
     public function limpiarCarrito()
     {
         $_SESSION['carrito'] = [];
         return ['success' => true, 'message' => 'Carrito limpiado'];
     }
 
-    // Obtener productos del carrito con información completa
     public function getCarrito()
     {
         if (empty($_SESSION['carrito'])) {
@@ -90,11 +84,12 @@ class Carrito
 
         $productos = [];
         foreach ($_SESSION['carrito'] as $productoId => $cantidad) {
-            $producto = $this->itemModel->getItemById($productoId);
+            $producto = $this->itemModel->getItemById((int)$productoId);
             if ($producto) {
-                $productoArray = (array) $producto;
+                $cantidad = (int)$cantidad;
+                $productoArray = (array)$producto;
                 $productoArray['cantidad'] = $cantidad;
-                $productoArray['subtotal'] = $producto->PRICE * $cantidad;
+                $productoArray['subtotal'] = (float)$producto->PRICE * $cantidad;
                 $productos[] = $productoArray;
             }
         }
@@ -102,47 +97,51 @@ class Carrito
         return $productos;
     }
 
-    // Validar carrito (verificar stock actual)
     public function validarCarrito()
     {
-        $carrito = $this->getCarrito();
-        $errores = [];
-
-        if (empty($carrito)) {
-            return ['valido' => false, 'errores' => ['El carrito está vacío']];
+        if (empty($_SESSION['carrito'])) {
+            return ['valido' => false, 'errores' => ['El carrito está vacío'], 'productos' => []];
         }
 
-        foreach ($carrito as $item) {
-            // Verificar stock actual
-            $productoActual = $this->itemModel->getItemById($item['ID']);
+        $productos = [];
+        $errores = [];
+
+        foreach ($_SESSION['carrito'] as $productoId => $cantidad) {
+            $cantidad = (int)$cantidad;
+            $productoActual = $this->itemModel->getItemById((int)$productoId);
+
             if (!$productoActual) {
-                $errores[] = "El producto '{$item['NAME']}' ya no está disponible";
+                $errores[] = "Un producto del carrito (ID {$productoId}) ya no está disponible";
                 continue;
             }
 
-            if ($item['cantidad'] > $productoActual->STOCK) {
-                $errores[] = "Stock insuficiente para '{$item['NAME']}'. Disponible: {$productoActual->STOCK}, Solicitado: {$item['cantidad']}";
+            if ($cantidad <= 0 || $cantidad > (int)$productoActual->STOCK) {
+                $errores[] = "Stock insuficiente para '{$productoActual->NAME}'. Disponible: {$productoActual->STOCK}, Solicitado: {$cantidad}";
             }
+
+            $productoArray = (array)$productoActual;
+            $productoArray['cantidad'] = $cantidad;
+            $productoArray['subtotal'] = (float)$productoActual->PRICE * $cantidad;
+            $productos[] = $productoArray;
         }
 
         return [
             'valido' => empty($errores),
             'errores' => $errores,
-            'productos' => $carrito
+            'productos' => $productos
         ];
     }
 
-    // Calcular total del carrito
     public function calcularTotal()
     {
         $carrito = $this->getCarrito();
-        $subtotal = 0;
+        $subtotal = 0.0;
 
         foreach ($carrito as $item) {
-            $subtotal += $item['subtotal'];
+            $subtotal += (float)$item['subtotal'];
         }
 
-        $porcentajeIva = floatval($this->configModel->getConfig('impuesto_iva', 0));
+        $porcentajeIva = floatval($this->configModel->getConfig('impuesto_iva', 16));
         $impuestos = $subtotal * ($porcentajeIva / 100);
         $total = $subtotal + $impuestos;
 
@@ -150,12 +149,12 @@ class Carrito
             'subtotal' => $subtotal,
             'impuestos' => $impuestos,
             'total' => $total,
+            'porcentaje_iva' => $porcentajeIva,
             'cantidad_productos' => count($carrito),
             'cantidad_items' => array_sum(array_column($carrito, 'cantidad'))
         ];
     }
 
-    // Obtener cantidad de productos en carrito
     public function getCantidadProductos()
     {
         return array_sum($_SESSION['carrito']);

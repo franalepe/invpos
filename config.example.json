@@ -1,0 +1,22 @@
+{
+    "DB": [
+        {
+            "host": "localhost",
+            "user": "root",
+            "password": "",
+            "dbname": "newdb"
+        }
+    ],
+    "RECAPTCHA": [
+        {
+            "site_key": "YOUR_RECAPTCHA_SITE_KEY",
+            "secret_key": "YOUR_RECAPTCHA_SECRET_KEY"
+        }
+    ],
+    "BCVAPI": [
+        {
+            "primary_api_key": "YOUR_PRIMARY_BCV_API_KEY",
+            "secondary_api_key": "YOUR_SECONDARY_BCV_API_KEY"
+        }
+    ]
+}

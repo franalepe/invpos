@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . "/../lib/db.php";
-require_once __DIR__ . "/../helpers/session_helper.php";
+require_once __DIR__ . '/../lib/db.php';
+require_once __DIR__ . '/../helpers/session_helper.php';
 
 class HistorialController
 {
@@ -8,29 +8,70 @@ class HistorialController
 
     public function __construct()
     {
-        $this->db = new DB;
+        $this->db = new DB();
+    }
+
+    private function getHistorialColumns()
+    {
+        $this->db->query('SHOW COLUMNS FROM historial');
+        $rows = $this->db->resultSet();
+        $cols = [];
+        foreach ($rows as $row) {
+            $cols[] = $row->Field;
+        }
+        return $cols;
     }
 
     public function getRecent($limit = 10)
     {
-        $this->db->query('
-            SELECT h.*, i.NAME as nombre_producto
-            FROM historial h
-            LEFT JOIN items i ON h.id_producto = i.ID
-            ORDER BY h.fecha DESC
-            LIMIT :limit
-        ');
-        $this->db->bind(':limit', $limit);
+        requireAuthJson();
+        $limit = max(1, min(1000, (int)$limit));
+
+        $cols = $this->getHistorialColumns();
+        $hasUserId = in_array('user_id', $cols, true);
+        $hasUserName = in_array('user_name', $cols, true);
+
+        if ($hasUserId && $hasUserName) {
+            $sql = '
+                SELECT h.*, i.NAME AS nombre_producto,
+                       COALESCE(NULLIF(h.user_name, \'\'), u.userName, \'Sistema\') AS user_name
+                FROM historial h
+                LEFT JOIN items i ON h.id_producto = i.ID
+                LEFT JOIN users u ON h.user_id = u.userId
+                ORDER BY h.fecha DESC
+                LIMIT :limit
+            ';
+        } elseif ($hasUserId) {
+            $sql = '
+                SELECT h.*, i.NAME AS nombre_producto,
+                       COALESCE(u.userName, \'Sistema\') AS user_name
+                FROM historial h
+                LEFT JOIN items i ON h.id_producto = i.ID
+                LEFT JOIN users u ON h.user_id = u.userId
+                ORDER BY h.fecha DESC
+                LIMIT :limit
+            ';
+        } else {
+            $sql = '
+                SELECT h.*, i.NAME AS nombre_producto,
+                       COALESCE(NULLIF(h.user_name, \'\'), \'Sistema\') AS user_name
+                FROM historial h
+                LEFT JOIN items i ON h.id_producto = i.ID
+                ORDER BY h.fecha DESC
+                LIMIT :limit
+            ';
+        }
+
+        $this->db->query($sql);
+        $this->db->bind(':limit', $limit, PDO::PARAM_INT);
         $historial = $this->db->resultSet();
-        
-        // Convertir a array
+
         $result = [];
         foreach ($historial as $item) {
             $result[] = is_object($item) ? (array)$item : $item;
         }
-        
-        header('Content-Type: application/json');
-        echo json_encode([
+
+        jsonResponse([
             'success' => true,
             'historial' => $result
         ]);
@@ -38,37 +79,34 @@ class HistorialController
 
     public function clear()
     {
-        header('Content-Type: application/json');
-        if (!isAdmin()) {
-            echo json_encode(['success' => false, 'message' => 'No autorizado']);
-            return;
+        requireAdminJson();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            jsonResponse(['success' => false, 'message' => 'Método no permitido'], 405);
         }
+        requireCSRF();
+
         $this->db->query('TRUNCATE TABLE historial');
         if ($this->db->execute()) {
-            require_once __DIR__ . "/../helpers/audit_log.php";
+            require_once __DIR__ . '/../helpers/audit_log.php';
             AuditLog::log('CLEAR_LOGS', 'Limpieza del historial de actividad reciente', 'historial');
-            echo json_encode(['success' => true]);
-        } else {
-            echo json_encode(['success' => false]);
+            jsonResponse(['success' => true]);
         }
+
+        jsonResponse(['success' => false, 'message' => 'No se pudo limpiar el historial']);
     }
 }
 
-// Instanciar controlador
-$historialController = new HistorialController;
+$historialController = new HistorialController();
+$action = $_GET['action'] ?? '';
 
-// Manejar peticiones
-if (isset($_GET['action'])) {
-    switch ($_GET['action']) {
-        case 'getRecent':
-            $limit = isset($_GET['limit']) ? intval($_GET['limit']) : 10;
-            $historialController->getRecent($limit);
-            break;
-        case 'clear':
-            $historialController->clear();
-            break;
-        default:
-            header('Content-Type: application/json');
-            echo json_encode(['success' => false, 'message' => 'Acción no válida']);
-    }
+switch ($action) {
+    case 'getRecent':
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+        $historialController->getRecent($limit);
+        break;
+    case 'clear':
+        $historialController->clear();
+        break;
+    default:
+        jsonResponse(['success' => false, 'message' => 'Acción no válida'], 400);
 }

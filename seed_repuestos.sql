@@ -1,12 +1,3 @@
--- =====================================================
--- INVPOS - Datos Semilla: Perfil Repuestos Automotrices
--- Ejecutar DESPUÉS de crear las tablas con newdb.sql
--- =====================================================
-
--- =====================================================
--- MARCAS DE AUTOS (Ordenadas alfabéticamente)
--- =====================================================
-
 INSERT INTO `brand` (`id_brand`, `name_brand`, `description_brand`, `date_added`) VALUES
 -- Marcas Americanas
 (1, 'Chevrolet', 'General Motors - Vehículos americanos', NOW()),
@@ -95,10 +86,6 @@ INSERT INTO `brand` (`id_brand`, `name_brand`, `description_brand`, `date_added`
 (68, 'Shell', 'Shell - Lubricantes', NOW()),
 (69, 'Pennzoil', 'Shell - Lubricantes', NOW()),
 (70, 'Valvoline', 'Valvoline - Lubricantes', NOW());
-
--- =====================================================
--- CATEGORÍAS DE REPUESTOS AUTOMOTRICES
--- =====================================================
 
 INSERT INTO `categorias` (`id_categoria`, `nombre_categoria`, `descripcion_categoria`, `date_added`) VALUES
 -- Motor
@@ -198,10 +185,6 @@ INSERT INTO `categorias` (`id_categoria`, `nombre_categoria`, `descripcion_categ
 (66, 'Herramientas - Manuales', 'Llaves, dados, destornilladores, alicates', NOW()),
 (67, 'Herramientas - Diagnóstico', 'Scanner, multímetro, probadores', NOW()),
 (68, 'Herramientas - Elevación', 'Gatos, torres, rampas, plumas', NOW());
-
--- =====================================================
--- ACTUALIZAR AUTO_INCREMENT DE LAS TABLAS
--- =====================================================
 
 ALTER TABLE `brand` AUTO_INCREMENT = 71;
 ALTER TABLE `categorias` AUTO_INCREMENT = 69;

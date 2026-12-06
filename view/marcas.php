@@ -3,6 +3,7 @@ require_once __DIR__ . '/../helpers/session_helper.php';
 requireLogin();
 
 $pageTitle = 'Gestión de Marcas';
+$pageScript = 'marcas.js';
 include __DIR__ . '/templates/header.php';
 ?>
 
@@ -51,7 +52,7 @@ include __DIR__ . '/templates/header.php';
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title"><i class="bi bi-info-circle"></i> Información</h5>
-                <p class="small">Las marcas te ayudan a identificar y categorizar tus productos por fabricante.</p>
+                <p class="small">Las marcas permiten clasificar los repuestos por fabricante o línea automotriz.</p>
                 <hr>
                 <div class="d-flex justify-content-between mb-2">
                     <span>Total marcas:</span>
@@ -62,7 +63,6 @@ include __DIR__ . '/templates/header.php';
     </div>
 </div>
 
-<!-- Modal Marca -->
 <div class="modal fade" id="modalMarca" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -71,17 +71,18 @@ include __DIR__ . '/templates/header.php';
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="formMarca" action="../controller/brands.php?action=add" method="POST">
+                <?php echo csrfField(); ?>
                 <div class="modal-body">
                     <input type="hidden" name="id_brand" id="marcaId">
 
                     <div class="mb-3">
                         <label class="form-label">Nombre *</label>
-                        <input type="text" class="form-control" name="name_brand" id="marcaNombre" required>
+                        <input type="text" class="form-control" name="name_brand" id="marcaNombre" maxlength="255" required>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Descripción</label>
-                        <textarea class="form-control" name="description_brand" id="marcaDescripcion" rows="3"></textarea>
+                        <textarea class="form-control" name="description_brand" id="marcaDescripcion" maxlength="255" rows="3"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -92,71 +93,5 @@ include __DIR__ . '/templates/header.php';
         </div>
     </div>
 </div>
-
-<script>
-    $(document).ready(function() {
-        loadMarcas();
-    });
-
-    function loadMarcas() {
-        $.get('../controller/brands.php?action=getAll', function(data) {
-            var html = '';
-            if (data.length === 0) {
-                html = '<tr><td colspan="4" class="text-center text-muted">No hay marcas registradas</td></tr>';
-            } else {
-                data.forEach(function(marca) {
-                    html += '<tr>' +
-                        '<td><strong>' + marca.name_brand + '</strong></td>' +
-                        '<td>' + (marca.description_brand || '-') + '</td>' +
-                        '<td>' + new Date(marca.date_added).toLocaleDateString() + '</td>' +
-                        '<td>' +
-                            '<div class="btn-group btn-group-sm">' +
-                                '<button class="btn btn-outline-primary" onclick="editMarca(' + marca.id_brand + ')" title="Editar">' +
-                                    '<i class="bi bi-pencil"></i>' +
-                                '</button>' +
-                                '<button class="btn btn-outline-danger" onclick="deleteMarca(' + marca.id_brand + ')" title="Eliminar">' +
-                                    '<i class="bi bi-trash"></i>' +
-                                '</button>' +
-                            '</div>' +
-                        '</td>' +
-                    '</tr>';
-                });
-            }
-            $('#tableMarcas tbody').html(html);
-            $('#totalMarcas').text(data.length);
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            var errorMsg = 'Error al cargar marcas.';
-            if (jqXHR.responseJSON && jqXHR.responseJSON.error) {
-                errorMsg = jqXHR.responseJSON.error;
-            } else if (jqXHR.responseText) {
-                errorMsg = jqXHR.responseText;
-            }
-            $('#tableMarcas tbody').html('<tr><td colspan="4" class="text-center text-danger">Error: ' + errorMsg + '</td></tr>');
-        });
-    }
-
-    window.editMarca = function(id) {
-        $.get('../controller/brands.php?action=getById&id=' + id, function(data) {
-            $('#modalMarcaTitle').text('Editar Marca');
-            $('#formMarca').attr('action', '../controller/brands.php?action=update');
-            $('#marcaId').val(data.id_brand);
-            $('#marcaNombre').val(data.name_brand);
-            $('#marcaDescripcion').val(data.description_brand);
-            new bootstrap.Modal(document.getElementById('modalMarca')).show();
-        });
-    };
-
-    window.deleteMarca = function(id) {
-        if (confirm('¿Está seguro de eliminar esta marca? Los productos asociados quedarán sin marca.')) {
-            window.location.href = '../controller/brands.php?action=delete&id=' + id;
-        }
-    };
-
-    $('#modalMarca').on('hidden.bs.modal', function() {
-        $('#formMarca')[0].reset();
-        $('#formMarca').attr('action', '../controller/brands.php?action=add');
-        $('#modalMarcaTitle').text('Nueva Marca');
-    });
-</script>
 
 <?php include __DIR__ . '/templates/footer.php'; ?>

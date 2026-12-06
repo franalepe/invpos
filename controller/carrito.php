@@ -1,6 +1,8 @@
 <?php
-require_once __DIR__ . "/../model/Carrito.php";
-require_once __DIR__ . "/../helpers/session_helper.php";
+require_once __DIR__ . '/../model/Carrito.php';
+require_once __DIR__ . '/../helpers/session_helper.php';
+
+requireAuthJson();
 
 class CarritoController
 {
@@ -8,131 +10,114 @@ class CarritoController
 
     public function __construct()
     {
-        $this->carritoModel = new Carrito;
+        $this->carritoModel = new Carrito();
     }
 
     public function agregar()
     {
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $productoId = htmlspecialchars(trim($_POST['producto_id']));
-            $cantidad = isset($_POST['cantidad']) ? (int)$_POST['cantidad'] : 1;
-
-            $result = $this->carritoModel->agregarProducto($productoId, $cantidad);
-
-            header('Content-Type: application/json');
-            echo json_encode($result);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            jsonResponse(['success' => false, 'message' => 'Método no permitido'], 405);
         }
+        requireCSRF();
+
+        $productoId = (int)($_POST['producto_id'] ?? 0);
+        $cantidad = isset($_POST['cantidad']) ? (int)$_POST['cantidad'] : 1;
+
+        jsonResponse($this->carritoModel->agregarProducto($productoId, $cantidad));
     }
 
     public function actualizar()
     {
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $productoId = htmlspecialchars(trim($_POST['producto_id']));
-            $cantidad = (int)$_POST['cantidad'];
-
-            $result = $this->carritoModel->actualizarCantidad($productoId, $cantidad);
-
-            header('Content-Type: application/json');
-            echo json_encode($result);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            jsonResponse(['success' => false, 'message' => 'Método no permitido'], 405);
         }
+        requireCSRF();
+
+        $productoId = (int)($_POST['producto_id'] ?? 0);
+        $cantidad = (int)($_POST['cantidad'] ?? 0);
+
+        jsonResponse($this->carritoModel->actualizarCantidad($productoId, $cantidad));
     }
 
     public function eliminar()
     {
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $productoId = htmlspecialchars(trim($_POST['producto_id']));
-
-            $result = $this->carritoModel->eliminarProducto($productoId);
-
-            header('Content-Type: application/json');
-            echo json_encode($result);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            jsonResponse(['success' => false, 'message' => 'Método no permitido'], 405);
         }
+        requireCSRF();
+
+        $productoId = (int)($_POST['producto_id'] ?? 0);
+        jsonResponse($this->carritoModel->eliminarProducto($productoId));
     }
 
     public function limpiar()
     {
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $result = $this->carritoModel->limpiarCarrito();
-
-            header('Content-Type: application/json');
-            echo json_encode($result);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            jsonResponse(['success' => false, 'message' => 'Método no permitido'], 405);
         }
+        requireCSRF();
+
+        jsonResponse($this->carritoModel->limpiarCarrito());
     }
 
     public function obtener()
     {
-        $carrito = $this->carritoModel->getCarrito();
-
-        header('Content-Type: application/json');
-        echo json_encode([
+        jsonResponse([
             'success' => true,
-            'carrito' => $carrito
+            'carrito' => $this->carritoModel->getCarrito()
         ]);
     }
 
     public function validar()
     {
-        $validacion = $this->carritoModel->validarCarrito();
-
-        header('Content-Type: application/json');
-        echo json_encode($validacion);
+        jsonResponse($this->carritoModel->validarCarrito());
     }
 
     public function calcularTotal()
     {
-        $totales = $this->carritoModel->calcularTotal();
-
-        header('Content-Type: application/json');
-        echo json_encode([
+        jsonResponse([
             'success' => true,
-            'totales' => $totales
+            'totales' => $this->carritoModel->calcularTotal()
         ]);
     }
 
     public function getCantidad()
     {
-        $cantidad = $this->carritoModel->getCantidadProductos();
-
-        header('Content-Type: application/json');
-        echo json_encode([
+        jsonResponse([
             'success' => true,
-            'cantidad' => $cantidad
+            'cantidad' => $this->carritoModel->getCantidadProductos()
         ]);
     }
 }
 
-// Instanciar controlador
-$CarritoController = new CarritoController;
+$carritoController = new CarritoController();
+$action = $_GET['action'] ?? '';
 
-// Manejar peticiones
-if (isset($_GET['action'])) {
-    switch ($_GET['action']) {
-        case 'agregar':
-            $CarritoController->agregar();
-            break;
-        case 'actualizar':
-            $CarritoController->actualizar();
-            break;
-        case 'eliminar':
-            $CarritoController->eliminar();
-            break;
-        case 'limpiar':
-            $CarritoController->limpiar();
-            break;
-        case 'obtener':
-            $CarritoController->obtener();
-            break;
-        case 'validar':
-            $CarritoController->validar();
-            break;
-        case 'calcularTotal':
-            $CarritoController->calcularTotal();
-            break;
-        case 'getCantidad':
-            $CarritoController->getCantidad();
-            break;
-        default:
-            header('Content-Type: application/json');
-            echo json_encode(['success' => false, 'message' => 'Acción no válida']);
-    }
+switch ($action) {
+    case 'agregar':
+        $carritoController->agregar();
+        break;
+    case 'actualizar':
+        $carritoController->actualizar();
+        break;
+    case 'eliminar':
+        $carritoController->eliminar();
+        break;
+    case 'limpiar':
+        $carritoController->limpiar();
+        break;
+    case 'obtener':
+        $carritoController->obtener();
+        break;
+    case 'validar':
+        $carritoController->validar();
+        break;
+    case 'calcularTotal':
+        $carritoController->calcularTotal();
+        break;
+    case 'getCantidad':
+        $carritoController->getCantidad();
+        break;
+    default:
+        jsonResponse(['success' => false, 'message' => 'Acción no válida'], 400);
 }

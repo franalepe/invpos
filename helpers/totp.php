@@ -1,16 +1,8 @@
 <?php
-/**
- * TOTP Helper - Generador de códigos para Google Authenticator
- * Implementación sin dependencias externas
- */
-
 class TOTP
 {
     private static $base32chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-    
-    /**
-     * Genera una clave secreta aleatoria de 16 caracteres Base32
-     */
+
     public static function generateSecret($length = 16)
     {
         $secret = '';
@@ -19,92 +11,75 @@ class TOTP
         }
         return $secret;
     }
-    
-    /**
-     * Genera el código TOTP actual para una clave secreta
-     */
+
     public static function getCode($secret, $timeSlice = null)
     {
         if ($timeSlice === null) {
-            $timeSlice = floor(time() / 30);
+            $timeSlice = (int)floor(time() / 30);
         }
-        
+
         $secretKey = self::base32Decode($secret);
-        
-        // Empaquetar el tiempo en 8 bytes (64 bits)
         $time = chr(0) . chr(0) . chr(0) . chr(0) . pack('N*', $timeSlice);
-        
-        // Hash HMAC-SHA1
         $hash = hash_hmac('sha1', $time, $secretKey, true);
-        
-        // Obtener offset
         $offset = ord(substr($hash, -1)) & 0x0F;
-        
-        // Obtener 4 bytes desde offset
         $hashPart = substr($hash, $offset, 4);
-        $value = unpack('N', $hashPart)[1];
-        $value = $value & 0x7FFFFFFF;
-        
-        // Obtener 6 dígitos
+        $value = unpack('N', $hashPart)[1] & 0x7FFFFFFF;
         $code = $value % 1000000;
-        
-        return str_pad($code, 6, '0', STR_PAD_LEFT);
+
+        return str_pad((string)$code, 6, '0', STR_PAD_LEFT);
     }
-    
-    /**
-     * Verifica si un código es válido (permite 1 ventana antes/después)
-     */
+
     public static function verifyCode($secret, $code, $discrepancy = 1)
     {
-        $currentTimeSlice = floor(time() / 30);
-        
+        $code = trim((string)$code);
+        if (!preg_match('/^\d{6}$/', $code) || empty($secret)) {
+            return false;
+        }
+
+        $currentTimeSlice = (int)floor(time() / 30);
+
         for ($i = -$discrepancy; $i <= $discrepancy; $i++) {
             $calculatedCode = self::getCode($secret, $currentTimeSlice + $i);
-            if ($calculatedCode === $code) {
+            if (hash_equals($calculatedCode, $code)) {
                 return true;
             }
         }
-        
+
         return false;
     }
-    
-    /**
-     * Genera la URL para código QR de Google Authenticator
-     */
-    public static function getQRCodeUrl($secret, $accountName, $issuer = 'INVPOS')
+
+    public static function getOtpAuthUrl($secret, $accountName, $issuer = 'INVPOS')
     {
-        $otpauthUrl = 'otpauth://totp/' . rawurlencode($issuer) . ':' . rawurlencode($accountName) 
-                    . '?secret=' . $secret 
-                    . '&issuer=' . rawurlencode($issuer)
-                    . '&algorithm=SHA1'
-                    . '&digits=6'
-                    . '&period=30';
-        
-        // Usar API de QRServer (gratuita y funcional)
-        return 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' . urlencode($otpauthUrl);
+        return 'otpauth://totp/' . rawurlencode($issuer) . ':' . rawurlencode($accountName)
+            . '?secret=' . rawurlencode($secret)
+            . '&issuer=' . rawurlencode($issuer)
+            . '&algorithm=SHA1'
+            . '&digits=6'
+            . '&period=30';
     }
-    
-    /**
-     * Decodifica Base32 a binario
-     */
+
     private static function base32Decode($secret)
     {
-        $secret = strtoupper($secret);
+        $secret = strtoupper(trim((string)$secret));
         $n = 0;
         $j = 0;
         $binary = '';
-        
-        for ($i = 0; $i < strlen($secret); $i++) {
-            $n = $n << 5;
-            $n = $n + strpos(self::$base32chars, $secret[$i]);
+
+        $len = strlen($secret);
+        for ($i = 0; $i < $len; $i++) {
+            $pos = strpos(self::$base32chars, $secret[$i]);
+            if ($pos === false) {
+                continue;
+            }
+            $n = ($n << 5) + $pos;
             $j += 5;
-            
+
             if ($j >= 8) {
                 $j -= 8;
                 $binary .= chr(($n & (0xFF << $j)) >> $j);
             }
         }
-        
+
         return $binary;
     }
 }

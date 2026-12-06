@@ -1,8 +1,3 @@
--- =====================================================
--- INVPOS - Sistema de Inventario y Ventas
--- Base de datos limpia para instalación nueva
--- =====================================================
-
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
@@ -12,9 +7,6 @@ SET time_zone = "+00:00";
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
 /*!40101 SET NAMES utf8mb4 */;
 
--- =====================================================
--- TABLA: audit_log (Registro de auditoría)
--- =====================================================
 CREATE TABLE `audit_log` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) DEFAULT NULL,
@@ -32,9 +24,6 @@ CREATE TABLE `audit_log` (
   KEY `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: brand (Marcas de productos)
--- =====================================================
 CREATE TABLE `brand` (
   `id_brand` int(11) NOT NULL AUTO_INCREMENT,
   `name_brand` varchar(255) NOT NULL,
@@ -43,9 +32,6 @@ CREATE TABLE `brand` (
   PRIMARY KEY (`id_brand`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: categorias (Categorías de productos)
--- =====================================================
 CREATE TABLE `categorias` (
   `id_categoria` int(11) NOT NULL AUTO_INCREMENT,
   `nombre_categoria` varchar(255) NOT NULL,
@@ -54,10 +40,6 @@ CREATE TABLE `categorias` (
   PRIMARY KEY (`id_categoria`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: clientes
--- tipo_documento: V=Venezolano, E=Extranjero, J=Jurídico, G=Gobierno, P=Pasaporte, SC=Sin Cédula
--- =====================================================
 CREATE TABLE `clientes` (
   `id_cliente` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(255) NOT NULL,
@@ -71,9 +53,6 @@ CREATE TABLE `clientes` (
   PRIMARY KEY (`id_cliente`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: configuracion (Configuración del sistema)
--- =====================================================
 CREATE TABLE `configuracion` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `clave` varchar(100) NOT NULL,
@@ -84,7 +63,6 @@ CREATE TABLE `configuracion` (
   UNIQUE KEY `clave` (`clave`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Datos iniciales de configuración
 INSERT INTO `configuracion` (`clave`, `valor`, `descripcion`) VALUES
 ('empresa_nombre', 'Mi Empresa', 'Nombre de la empresa'),
 ('empresa_tipo_rif', 'J', 'Tipo de RIF (V/E/J/P/G)'),
@@ -98,10 +76,6 @@ INSERT INTO `configuracion` (`clave`, `valor`, `descripcion`) VALUES
 ('bcv_manual_rate', '0', 'Tasa BCV manual'),
 ('bcv_show_ticker', '1', 'Mostrar ticker BCV en header');
 
--- =====================================================
--- TABLA: facturas (Notas de venta)
--- Incluye tasa_bcv y porcentaje_iva históricos
--- =====================================================
 CREATE TABLE `facturas` (
   `id_factura` int(11) NOT NULL AUTO_INCREMENT,
   `numero_factura` varchar(50) NOT NULL,
@@ -113,8 +87,8 @@ CREATE TABLE `facturas` (
   `subtotal` decimal(10,2) NOT NULL,
   `impuestos` decimal(10,2) DEFAULT 0.00,
   `total` decimal(10,2) NOT NULL,
-  `tasa_bcv` decimal(10,2) DEFAULT NULL COMMENT 'Tasa BCV histórica al momento de la venta',
-  `porcentaje_iva` decimal(5,2) DEFAULT 0.00 COMMENT 'Porcentaje IVA histórico al momento de la venta',
+  `tasa_bcv` decimal(10,2) DEFAULT NULL,
+  `porcentaje_iva` decimal(5,2) DEFAULT 0.00,
   `observaciones` text DEFAULT NULL,
   `fecha_creacion` datetime DEFAULT current_timestamp(),
   `usuario_id` int(11) NOT NULL,
@@ -127,9 +101,6 @@ CREATE TABLE `facturas` (
   KEY `idx_usuario_id` (`usuario_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: factura_detalles (Detalles de notas de venta)
--- =====================================================
 CREATE TABLE `factura_detalles` (
   `id_detalle` int(11) NOT NULL AUTO_INCREMENT,
   `id_factura` int(11) NOT NULL,
@@ -145,9 +116,6 @@ CREATE TABLE `factura_detalles` (
   CONSTRAINT `factura_detalles_ibfk_1` FOREIGN KEY (`id_factura`) REFERENCES `facturas` (`id_factura`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: historial (Historial de movimientos de stock)
--- =====================================================
 CREATE TABLE `historial` (
   `id_historial` int(11) NOT NULL AUTO_INCREMENT,
   `id_producto` int(11) NOT NULL,
@@ -162,9 +130,6 @@ CREATE TABLE `historial` (
   KEY `user_id` (`user_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: items (Productos/Inventario)
--- =====================================================
 CREATE TABLE `items` (
   `ID` int(11) NOT NULL AUTO_INCREMENT,
   `CODE` varchar(50) NOT NULL,
@@ -179,9 +144,6 @@ CREATE TABLE `items` (
   KEY `fk_category` (`CATEGORY`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: trusted_devices (Dispositivos 2FA confiables)
--- =====================================================
 CREATE TABLE `trusted_devices` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
@@ -198,9 +160,6 @@ CREATE TABLE `trusted_devices` (
   KEY `idx_expires` (`expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =====================================================
--- TABLA: users (Usuarios del sistema)
--- =====================================================
 CREATE TABLE `users` (
   `userId` int(11) NOT NULL AUTO_INCREMENT,
   `userName` varchar(128) NOT NULL,
@@ -219,7 +178,6 @@ CREATE TABLE `users` (
   PRIMARY KEY (`userId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Usuario administrador por defecto (password: password, secretWord: secret)
 INSERT INTO `users` (`userName`, `userUid`, `userPwd`, `IS_ADMIN`, `IS_ACTIVE`, `secretWord`) VALUES
 ('Administrador', 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, 1, '$2y$10$H4RDavaqnwJuI5nRL4KqnevCOzQ0geut4YM9uHhAC2M6mjk6d9qiq');
 

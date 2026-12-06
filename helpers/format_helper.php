@@ -1,11 +1,10 @@
 <?php
-// Formatear moneda
-function formatCurrency($amount, $currency = 'COP')
+function formatCurrency($amount, $currency = 'USD')
 {
-    return number_format($amount, 2, '.', ',');
+    $formatted = number_format((float)$amount, 2, '.', ',');
+    return $currency === 'BS' ? 'Bs. ' . number_format((float)$amount, 2, ',', '.') : $formatted;
 }
 
-// Formatear fecha
 function formatDate($date, $format = 'd/m/Y')
 {
     try {
@@ -16,7 +15,6 @@ function formatDate($date, $format = 'd/m/Y')
     }
 }
 
-// Formatear fecha y hora
 function formatDateTime($datetime, $format = 'd/m/Y H:i:s')
 {
     try {
@@ -27,49 +25,43 @@ function formatDateTime($datetime, $format = 'd/m/Y H:i:s')
     }
 }
 
-// Sanitizar entrada
 function sanitizeInput($input)
 {
-    return htmlspecialchars(trim($input), ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars(trim((string)$input), ENT_QUOTES, 'UTF-8');
 }
 
-// Calcular impuestos
-function calcularImpuestos($subtotal, $porcentaje = 19)
+function calcularImpuestos($subtotal, $porcentaje = 16)
 {
-    return $subtotal * ($porcentaje / 100);
+    return (float)$subtotal * ((float)$porcentaje / 100);
 }
 
-// Validar email
 function isValidEmail($email)
 {
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
-// Generar código único
 function generateUniqueCode($prefix = '', $length = 8)
 {
     $characters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    $max = strlen($characters) - 1;
     $code = $prefix;
 
     for ($i = 0; $i < $length; $i++) {
-        $code .= $characters[rand(0, strlen($characters) - 1)];
+        $code .= $characters[random_int(0, $max)];
     }
 
     return $code;
 }
 
-// Validar número de teléfono (básico)
 function isValidPhone($phone)
 {
-    // Eliminar espacios y guiones
-    $phone = str_replace([' ', '-', '(', ')'], '', $phone);
-    // Verificar que solo contenga números y tenga entre 7 y 15 dígitos
-    return preg_match('/^[0-9]{7,15}$/', $phone);
+    $phone = str_replace([' ', '-', '(', ')', '+'], '', (string)$phone);
+    return preg_match('/^[0-9]{7,15}$/', $phone) === 1;
 }
 
-// Truncar texto
 function truncateText($text, $maxLength = 100, $suffix = '...')
 {
+    $text = (string)$text;
     if (strlen($text) <= $maxLength) {
         return $text;
     }

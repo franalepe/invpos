@@ -3,6 +3,7 @@ require_once __DIR__ . '/../helpers/session_helper.php';
 requireLogin();
 
 $pageTitle = 'Gestión de Clientes';
+$pageScript = 'clientes.js';
 include __DIR__ . '/templates/header.php';
 ?>
 
@@ -29,8 +30,7 @@ include __DIR__ . '/templates/header.php';
                 <div class="input-group">
                     <input type="text" class="form-control" id="searchCliente" placeholder="Buscar por nombre, documento, teléfono o email...">
                     <span class="input-group-text" style="background: transparent; border-left: none;">
-                        <span class="help-icon" style="margin-left: 0;">
-                            ?
+                        <span class="help-icon" style="margin-left: 0;">?
                             <span class="help-tooltip">Escriba cualquier dato del cliente para buscarlo: nombre, número de documento, teléfono o email.</span>
                         </span>
                     </span>
@@ -64,7 +64,6 @@ include __DIR__ . '/templates/header.php';
     </div>
 </div>
 
-<!-- Modal Cliente -->
 <div class="modal fade" id="modalCliente" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -73,6 +72,7 @@ include __DIR__ . '/templates/header.php';
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="formCliente" action="../controller/clientes.php?action=add" method="POST">
+                <?php echo csrfField(); ?>
                 <div class="modal-body">
                     <input type="hidden" name="id_cliente" id="clienteId">
 
@@ -82,7 +82,7 @@ include __DIR__ . '/templates/header.php';
                                 <span class="help-tooltip">Nombre completo del cliente o razón social. Este campo es obligatorio.</span>
                             </span>
                         </label>
-                        <input type="text" class="form-control" name="nombre" id="clienteNombre" required>
+                        <input type="text" class="form-control" name="nombre" id="clienteNombre" maxlength="255" required>
                     </div>
 
                     <div class="mb-3">
@@ -112,7 +112,7 @@ include __DIR__ . '/templates/header.php';
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Email</label>
-                            <input type="email" class="form-control" name="email" id="clienteEmail">
+                            <input type="email" class="form-control" name="email" id="clienteEmail" maxlength="100">
                         </div>
                     </div>
 
@@ -129,82 +129,5 @@ include __DIR__ . '/templates/header.php';
         </div>
     </div>
 </div>
-
-<script>
-    $(document).ready(function() {
-        loadClientes();
-
-        $('#searchCliente').on('keyup', function() {
-            let query = $(this).val().toLowerCase();
-            $('#tableClientes tbody tr').each(function() {
-                if ($(this).find('td').length === 1) return; // ignorar tr de "Cargando..."
-                let text = $(this).text().toLowerCase();
-                $(this).toggle(text.indexOf(query) > -1);
-            });
-        });
-    });
-
-    function loadClientes() {
-        $.get('../controller/clientes.php?action=getAll', function(data) {
-            displayClientes(data);
-        });
-    }
-
-    function displayClientes(data) {
-        let html = '';
-        if (data.length === 0) {
-            html = '<tr><td colspan="6" class="text-center text-muted">No hay clientes registrados</td></tr>';
-        } else {
-            data.forEach(function(cliente) {
-                html += `
-                <tr>
-                    <td><strong>${cliente.nombre}</strong></td>
-                    <td>${cliente.documento || '-'}</td>
-                    <td>${cliente.telefono || '-'}</td>
-                    <td>${cliente.email || '-'}</td>
-                    <td>${cliente.direccion || '-'}</td>
-                    <td>
-                        <div class="btn-group btn-group-sm">
-                            <button class="btn btn-outline-primary" onclick="editCliente(${cliente.id_cliente})" title="Editar">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-                            <button class="btn btn-outline-danger" onclick="deleteCliente(${cliente.id_cliente})" title="Eliminar">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            `;
-            });
-        }
-        $('#tableClientes tbody').html(html);
-    }
-
-    window.editCliente = function(id) {
-        $.get(`../controller/clientes.php?action=getById&id=${id}`, function(data) {
-            $('#modalClienteTitle').text('Editar Cliente');
-            $('#formCliente').attr('action', '../controller/clientes.php?action=update');
-            $('#clienteId').val(data.id_cliente);
-            $('#clienteNombre').val(data.nombre);
-            $('#clienteDocumento').val(data.documento);
-            $('#clienteTelefono').val(data.telefono);
-            $('#clienteEmail').val(data.email);
-            $('#clienteDireccion').val(data.direccion);
-            new bootstrap.Modal(document.getElementById('modalCliente')).show();
-        });
-    };
-
-    window.deleteCliente = function(id) {
-        if (confirm('¿Está seguro de eliminar este cliente?')) {
-            window.location.href = `../controller/clientes.php?action=delete&id=${id}`;
-        }
-    };
-
-    $('#modalCliente').on('hidden.bs.modal', function() {
-        $('#formCliente')[0].reset();
-        $('#formCliente').attr('action', '../controller/clientes.php?action=add');
-        $('#modalClienteTitle').text('Nuevo Cliente');
-    });
-</script>
 
 <?php include __DIR__ . '/templates/footer.php'; ?>

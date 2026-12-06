@@ -1,14 +1,16 @@
 <?php
 require_once __DIR__ . '/../helpers/session_helper.php';
+require_once __DIR__ . '/../model/User.php';
 requireLogin();
+
+$userModel = new User();
+$user = $userModel->getUserById($_SESSION['userId']);
+if (!$user) {
+    redirect('login.php');
+}
 
 $pageTitle = 'Mi Perfil';
 include __DIR__ . '/templates/header.php';
-
-// Obtener datos del usuario actual
-require_once __DIR__ . '/../model/User.php';
-$userModel = new User();
-$user = $userModel->getUserById($_SESSION['userId']);
 ?>
 
 <div class="page-header">
@@ -19,7 +21,6 @@ $user = $userModel->getUserById($_SESSION['userId']);
 <?php flash('password'); ?>
 
 <div class="row">
-    <!-- Información del Usuario -->
     <div class="col-md-6">
         <div class="card mb-4">
             <div class="card-header">
@@ -35,11 +36,11 @@ $user = $userModel->getUserById($_SESSION['userId']);
                 <table class="table table-borderless">
                     <tr>
                         <td class="text-muted" style="width: 40%;"><i class="bi bi-person"></i> Nombre:</td>
-                        <td><strong><?php echo htmlspecialchars($user->userName); ?></strong></td>
+                        <td><strong><?php echo htmlspecialchars($user->userName, ENT_QUOTES, 'UTF-8'); ?></strong></td>
                     </tr>
                     <tr>
                         <td class="text-muted"><i class="bi bi-at"></i> Usuario:</td>
-                        <td><strong><?php echo htmlspecialchars($user->userUid); ?></strong></td>
+                        <td><strong><?php echo htmlspecialchars($user->userUid, ENT_QUOTES, 'UTF-8'); ?></strong></td>
                     </tr>
                     <tr>
                         <td class="text-muted"><i class="bi bi-shield"></i> Rol:</td>
@@ -60,7 +61,6 @@ $user = $userModel->getUserById($_SESSION['userId']);
         </div>
     </div>
 
-    <!-- Cambiar Contraseña -->
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
@@ -68,22 +68,22 @@ $user = $userModel->getUserById($_SESSION['userId']);
             </div>
             <div class="card-body">
                 <form action="../controller/users.php?action=updatePassword" method="POST">
-                    <input type="hidden" name="userId" value="<?php echo $_SESSION['userId']; ?>">
+                    <?php echo csrfField(); ?>
 
                     <div class="mb-3">
-                        <label class="form-label">Contraseña Actual</label>
+                        <label class="form-label">Contraseña Actual *</label>
                         <input type="password" class="form-control" name="currentPassword" required>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Nueva Contraseña</label>
+                        <label class="form-label">Nueva Contraseña *</label>
                         <input type="password" class="form-control" name="newPassword" required minlength="8">
                         <small class="text-muted">Mínimo 8 caracteres</small>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Confirmar Nueva Contraseña</label>
-                        <input type="password" class="form-control" name="confirmPassword" required>
+                        <label class="form-label">Confirmar Nueva Contraseña *</label>
+                        <input type="password" class="form-control" name="confirmPassword" required minlength="8">
                     </div>
 
                     <button type="submit" class="btn btn-gradient">
